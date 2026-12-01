@@ -1,0 +1,320 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Keranjang Belanja · Warung Dian Manullang">
+  <div class="space-y-6 max-w-2xl mx-auto">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Kantong Belanja</h1>
+      <p class="text-[#5C5142] mt-1">
+        Silakan periksa daftar belanja Bapak/Ibu, lalu kirim ke warung lewat WhatsApp.
+      </p>
+    </div>
+
+    <div id="cart-empty" class="hidden p-8 rounded-2xl border-2 border-dashed border-[#E3D9AE] bg-[#FFFEF8] text-center space-y-4">
+      <p class="text-[#5C5142] font-semibold">Kantong belanja masih kosong.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/warung" class="px-5 py-2.5 rounded-xl bg-[#D8381C] text-white font-bold">Belanja di Warung</a>
+        <a href="/sarapan" class="px-5 py-2.5 rounded-xl border-2 border-[#0A66C2] text-[#0A5BB0] font-bold">Lihat Sarapan</a>
+      </div>
+    </div>
+
+    <div id="cart-filled" class="hidden space-y-5">
+      <!-- Daftar Barang -->
+      <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+        <div id="cart-items-list" class="divide-y divide-dashed divide-[#E3D9AE]"></div>
+        <div class="pt-3 border-t-2 border-[#241B14] flex justify-between items-center font-extrabold text-lg">
+          <span>Perkiraan Total</span>
+          <span id="cart-total-val">Rp 0</span>
+        </div>
+        <button id="cart-clear-btn" type="button" class="text-sm font-bold text-[#D8381C] underline">
+          Kosongkan kantong belanja
+        </button>
+      </section>
+
+      <!-- Form Pengambilan -->
+      <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+        <div class="space-y-1.5">
+          <label for="cust-name" class="font-bold block">Nama Bapak/Ibu *</label>
+          <input
+            id="cust-name"
+            type="text"
+            placeholder="Contoh: Ibu Rosma"
+            class="w-full px-3.5 py-3 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF] text-base"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cust-time" class="font-bold block">Jam Ambil di Warung</label>
+          <select id="cust-time" class="w-full px-3.5 py-3 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF] text-base">
+            <option value="Secepatnya">Secepatnya</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="cust-note" class="font-bold block">Catatan (opsional)</label>
+          <textarea
+            id="cust-note"
+            rows="2"
+            placeholder="Contoh: teri yang ukuran kecil, mie kuah pedas"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF] text-base"
+          ></textarea>
+        </div>
+        <p class="text-xs text-[#5C5142]">
+          Pesanan diambil dan dibayar langsung di warung. Layanan antar belum tersedia untuk belanja harian.
+        </p>
+      </section>
+
+      <!-- Persetujuan Wajib Baca -->
+      <section class="p-4 sm:p-5 rounded-2xl bg-[#FBEFA6] border-2 border-[#F3D53B] space-y-3">
+        <strong class="block">Sebelum Mengirim Pesanan</strong>
+        <p class="text-sm">
+          Mohon buka dan baca kedua halaman berikut terlebih dahulu agar kotak persetujuan dapat dicentang:
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <a
+            id="link-ketentuan"
+            href="/ketentuan?from=keranjang"
+            class="px-3.5 py-2 rounded-full border-2 border-[#241B14] bg-[#FFFEF8] text-sm font-bold inline-flex items-center gap-1.5"
+          >
+            Ketentuan <span id="badge-seen-ketentuan" class="hidden text-xs text-[#17703F]">(sudah dibaca)</span>
+          </a>
+          <a
+            id="link-privasi"
+            href="/privasi?from=keranjang"
+            class="px-3.5 py-2 rounded-full border-2 border-[#241B14] bg-[#FFFEF8] text-sm font-bold inline-flex items-center gap-1.5"
+          >
+            Kebijakan Privasi <span id="badge-seen-privasi" class="hidden text-xs text-[#17703F]">(sudah dibaca)</span>
+          </a>
+        </div>
+
+        <label class="flex items-start gap-3 pt-1 cursor-pointer">
+          <input id="agree-checkbox" type="checkbox" disabled class="w-6 h-6 mt-0.5 accent-[#D8381C]" />
+          <span class="text-sm font-semibold">
+            Saya telah membaca dan menyetujui Ketentuan dan Kebijakan Privasi Warung Dian Manullang.
+          </span>
+        </label>
+      </section>
+
+      <!-- Pratinjau & Tombol WhatsApp -->
+      <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+        <strong class="block">Pratinjau Pesan WhatsApp</strong>
+        <pre id="wa-preview" class="p-3 rounded-xl bg-[#FBF6DF] border border-dashed border-[#E3D9AE] text-xs sm:text-sm whitespace-pre-wrap font-sans"></pre>
+
+        <a
+          id="btn-send-wa"
+          href="#keranjang"
+          aria-disabled="true"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block w-full text-center py-3.5 px-5 rounded-xl bg-[#17703F] text-white font-extrabold text-base opacity-45 pointer-events-none transition"
+        >
+          Kirim Pesanan via WhatsApp
+        </a>
+        <p id="wa-status-hint" class="text-xs text-[#5C5142]"></p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getCart, saveCart } from '../lib/cart.js';
+  import { formatRupiah, escapeHtml, logOrderToSpreadsheet } from '../lib/utils.js';
+
+  const nameInput = document.getElementById('cust-name') as HTMLInputElement | null;
+  const timeSelect = document.getElementById('cust-time') as HTMLSelectElement | null;
+  const noteInput = document.getElementById('cust-note') as HTMLTextAreaElement | null;
+  const agreeBox = document.getElementById('agree-checkbox') as HTMLInputElement | null;
+
+  function getSettings(): Record<string, any> {
+    return (window as unknown as { __WDM_SETTINGS__?: Record<string, any> }).__WDM_SETTINGS__ || {};
+  }
+
+  if (nameInput) nameInput.value = localStorage.getItem('wdm_cust_name') || '';
+
+  function syncLegalSeen() {
+    const seenK = localStorage.getItem('wdm_seen_ketentuan') === '1';
+    const seenP = localStorage.getItem('wdm_seen_privasi') === '1';
+    document.getElementById('badge-seen-ketentuan')?.classList.toggle('hidden', !seenK);
+    document.getElementById('badge-seen-privasi')?.classList.toggle('hidden', !seenP);
+    if (agreeBox) {
+      agreeBox.disabled = !(seenK && seenP);
+    }
+  }
+
+  function populateHours() {
+    if (!timeSelect) return;
+    const settings = getSettings();
+    const buka = Number(settings.buka ?? 6);
+    const tutup = Number(settings.tutup ?? 21);
+    const opts = ['<option value="Secepatnya">Secepatnya</option>'];
+    for (let h = buka; h <= tutup; h++) {
+      const label = `${String(h).padStart(2, '0')}.00`;
+      opts.push(`<option value="${label}">${label}</option>`);
+    }
+    timeSelect.innerHTML = opts.join('');
+  }
+
+  function buildWhatsAppMessage() {
+    const cart = getCart();
+    const items = Object.values(cart);
+    let total = 0;
+    const lines = ['Selamat datang, Warung Dian Manullang. Mohon izin memesan:'];
+    items.forEach((it) => {
+      const sub = it.qty * it.harga;
+      total += sub;
+      lines.push(`- ${it.qty} x ${it.nama} (${it.satuan}) @${formatRupiah(it.harga)} = ${formatRupiah(sub)}`);
+    });
+    lines.push(`Perkiraan total: ${formatRupiah(total)}`);
+    lines.push(`Nama: ${(nameInput?.value || '').trim() || '...'}`);
+    lines.push(`Jam ambil: ${timeSelect?.value || 'Secepatnya'}`);
+    const noteVal = (noteInput?.value || '').trim();
+    if (noteVal) {
+      lines.push(`Catatan: ${noteVal}`);
+    }
+    lines.push('Akan diambil dan dibayar di warung. Mohon konfirmasinya. Terima kasih.');
+    return lines.join('\n');
+  }
+
+  function updateSendButton() {
+    const preview = document.getElementById('wa-preview');
+    const sendBtn = document.getElementById('btn-send-wa');
+    const hint = document.getElementById('wa-status-hint');
+    const msg = buildWhatsAppMessage();
+    if (preview) preview.textContent = msg;
+
+    const seenBoth =
+      localStorage.getItem('wdm_seen_ketentuan') === '1' &&
+      localStorage.getItem('wdm_seen_privasi') === '1';
+    const hasName = Boolean((nameInput?.value || '').trim());
+    const agreed = Boolean(agreeBox?.checked);
+
+    let reason = '';
+    if (!hasName) reason = 'Mohon isi nama Bapak/Ibu terlebih dahulu.';
+    else if (!seenBoth) reason = 'Mohon buka Ketentuan dan Kebijakan Privasi terlebih dahulu.';
+    else if (!agreed) reason = 'Mohon centang kotak persetujuan di atas.';
+
+    const ready = !reason;
+    const waNumber = getSettings().wa || '6282113866887';
+
+    if (sendBtn) {
+      sendBtn.setAttribute('aria-disabled', String(!ready));
+      sendBtn.classList.toggle('opacity-45', !ready);
+      sendBtn.classList.toggle('pointer-events-none', !ready);
+      sendBtn.setAttribute('href', ready ? `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}` : '#keranjang');
+    }
+    if (hint) {
+      hint.textContent = ready
+        ? 'WhatsApp akan terbuka. Pesanan berlaku setelah warung membalas.'
+        : reason;
+    }
+  }
+
+  function renderCartPage() {
+    const cart = getCart();
+    const items = Object.values(cart);
+    const emptyEl = document.getElementById('cart-empty');
+    const filledEl = document.getElementById('cart-filled');
+    const listEl = document.getElementById('cart-items-list');
+    const totalEl = document.getElementById('cart-total-val');
+
+    if (items.length === 0) {
+      emptyEl?.classList.remove('hidden');
+      filledEl?.classList.add('hidden');
+      return;
+    }
+
+    emptyEl?.classList.add('hidden');
+    filledEl?.classList.remove('hidden');
+
+    let total = 0;
+    if (listEl) {
+      listEl.innerHTML = items.map((it) => {
+        const sub = it.qty * it.harga;
+        total += sub;
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-bold truncate">${escapeHtml(it.nama)} <span class="text-xs font-normal text-[#5C5142]">(${escapeHtml(it.satuan)})</span></p>
+              <p class="text-xs text-[#5C5142]">${formatRupiah(it.harga)} x ${it.qty} = <strong class="text-[#241B14]">${formatRupiah(sub)}</strong></p>
+            </div>
+            <div class="inline-flex items-center border-2 border-[#D8381C] rounded-full overflow-hidden shrink-0">
+              <button type="button" data-act="dec" data-id="${it.id}" class="w-9 h-9 bg-[#D8381C] text-white font-bold">&minus;</button>
+              <span class="px-3 font-extrabold text-sm">${it.qty}</span>
+              <button type="button" data-act="inc" data-id="${it.id}" class="w-9 h-9 bg-[#D8381C] text-white font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-act]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const act = btn.getAttribute('data-act');
+          if (!id || !act) return;
+          const cur = getCart();
+          if (!cur[id]) return;
+          if (act === 'inc') {
+            cur[id].qty += 1;
+            saveCart(cur, cur[id]);
+          } else {
+            if (cur[id].qty <= 1) delete cur[id];
+            else cur[id].qty -= 1;
+            saveCart(cur);
+          }
+          renderCartPage();
+        });
+      });
+    }
+
+    if (totalEl) totalEl.textContent = formatRupiah(total);
+    syncLegalSeen();
+    updateSendButton();
+  }
+
+  document.getElementById('cart-clear-btn')?.addEventListener('click', () => {
+    saveCart({}, null);
+    renderCartPage();
+  });
+
+  document.getElementById('btn-send-wa')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLAnchorElement;
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+
+    const items = Object.values(getCart()).map((it) => ({
+      nama: it.nama,
+      satuan: it.satuan,
+      qty: it.qty,
+      harga: it.harga,
+      subtotal: it.qty * it.harga,
+    }));
+    if (items.length === 0) return;
+
+    const total = items.reduce((acc, x) => acc + x.subtotal, 0);
+
+    logOrderToSpreadsheet({
+      jenis: 'Belanja Harian',
+      nama: (nameInput?.value || '').trim(),
+      jadwal: `Ambil jam ${timeSelect?.value || 'Secepatnya'}`,
+      items,
+      total,
+      catatan: (noteInput?.value || '').trim() || '-',
+    });
+  });
+
+  nameInput?.addEventListener('input', () => {
+    localStorage.setItem('wdm_cust_name', nameInput.value);
+    updateSendButton();
+  });
+  timeSelect?.addEventListener('change', updateSendButton);
+  noteInput?.addEventListener('input', updateSendButton);
+  agreeBox?.addEventListener('change', updateSendButton);
+
+  window.addEventListener('wdm:katalog-loaded', () => {
+    populateHours();
+    updateSendButton();
+  });
+
+  populateHours();
+  renderCartPage();
+</script>

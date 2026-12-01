@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Sarapan & Pecel · Warung Dian Manullang">
+  <div class="grid gap-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Sarapan &amp; Pecel Minggu</h1>
+      <p class="text-[#5C5142] mt-1">Mie dimasak setiap pagi dari mie lidi. Pecel hanya kami sajikan pada hari Minggu.</p>
+    </div>
+
+    <div id="sarapan-container" class="grid gap-6">
+      <div class="p-6 rounded-2xl bg-[#FFFEF8] border border-[#E3D9AE] text-center text-[#5C5142]">Memuat menu sarapan &amp; pecel...</div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { formatRupiah, escapeHtml, getJakartaTime } from '../lib/utils.js';
+  import { getCart, saveCart, flyToPlasticBag } from '../lib/cart.js';
+
+  interface Kategori {
+    id: string;
+    nama: string;
+    halaman: string;
+  }
+
+  interface Produk {
+    id: string;
+    kategori_id: string;
+    nama: string;
+    deskripsi?: string;
+    satuan: string;
+    harga: number;
+    foto_url?: string;
+    url?: string;
+    tersedia: boolean;
+    hanya_minggu?: boolean;
+  }
+
+  interface KatalogData {
+    kategori?: Kategori[];
+    produk?: Produk[];
+  }
+
+  function getPhotoUrl(p?: Partial<Produk>): string {
+    return String(p?.foto_url || p?.url || '').trim();
+  }
+
+  function renderVisualHtml(photoUrl: string, nama: string): string {
+    const initial = escapeHtml((nama || '?').charAt(0).toUpperCase());
+    if (!photoUrl) {
+      return `<span>${initial}</span>`;
+    }
+    return `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(nama)}" loading="lazy" class="w-full h-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${initial}'}))" />`;
+  }
+
+  function renderSarapan(data: KatalogData) {
+    const container = document.getElementById('sarapan-container');
+    if (!container) return;
+
+    const kats = (data.kategori || []).filter((k) => k.halaman === 'sarapan');
+    const prods = data.produk || [];
+    const cart = getCart();
+    const isSun = getJakartaTime().isSunday;
+
+    if (kats.length === 0) {
+      container.innerHTML = `<div class="p-6 rounded-2xl bg-[#FFFEF8] border-2 border-dashed border-[#E3D9AE] text-center text-[#5C5142]">Belum ada kategori sarapan.</div>`;
+      return;
+    }
+
+    container.innerHTML = kats.map((kat) => {
+      const items = prods.filter((p) => String(p.kategori_id) === String(kat.id));
+      const cardsHtml = items.length ? items.map((p) => {
+        const qty = cart[p.id]?.qty || 0;
+        const blocked = p.hanya_minggu && !isSun;
+        const photoUrl = getPhotoUrl(p);
+        let btnHtml = '';
+        if (!p.tersedia) {
+          btnHtml = `<span class="px-3 py-2 rounded-xl bg-stone-200 text-stone-600 font-bold text-sm">Habis</span>`;
+        } else if (blocked) {
+          btnHtml = `<span class="px-3 py-2 rounded-xl bg-[#FBEFA6] text-[#5C5142] font-bold text-xs sm:text-sm">Hanya hari Minggu</span>`;
+        } else if (qty === 0) {
+          btnHtml = `<button type="button" data-add="${p.id}" class="min-h-[44px] px-5 rounded-xl bg-[#D8381C] text-white font-bold text-sm">Tambah</button>`;
+        } else {
+          btnHtml = `
+            <div class="flex items-center border-2 border-[#D8381C] rounded-full overflow-hidden">
+              <button type="button" data-dec="${p.id}" class="w-11 h-10 bg-[#D8381C] text-white font-bold text-lg">&minus;</button>
+              <span class="px-3 font-extrabold">${qty}</span>
+              <button type="button" data-inc="${p.id}" class="w-11 h-10 bg-[#D8381C] text-white font-bold text-lg">+</button>
+            </div>`;
+        }
+
+        return `
+          <article class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl overflow-hidden flex items-stretch shadow-xs">
+            <div class="product-visual w-24 sm:w-32 bg-[#FBEFA6] flex items-center justify-center font-display text-3xl text-[#5C5142] shrink-0 overflow-hidden">
+              ${renderVisualHtml(photoUrl, p.nama)}
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+              <div>
+                <h3 class="font-bold text-base sm:text-lg">${escapeHtml(p.nama)}</h3>
+                ${p.deskripsi ? `<p class="text-sm text-[#5C5142]">${escapeHtml(p.deskripsi)}</p>` : ''}
+                <p class="font-extrabold text-base mt-1">${formatRupiah(p.harga)} <span class="text-xs font-normal text-[#5C5142]">/ ${escapeHtml(p.satuan)}</span></p>
+              </div>
+              <div class="shrink-0">${btnHtml}</div>
+            </div>
+          </article>`;
+      }).join('') : `<p class="text-sm text-[#5C5142]">Belum ada menu di kategori ini.</p>`;
+
+      return `
+        <section class="grid gap-3">
+          <h2 class="text-xl font-extrabold">${escapeHtml(kat.nama)}</h2>
+          <div class="grid gap-3">${cardsHtml}</div>
+        </section>`;
+    }).join('');
+
+    container.querySelectorAll('[data-add], [data-inc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-add') || btn.getAttribute('data-inc');
+        if (!id) return;
+        const item = prods.find((x) => String(x.id) === String(id));
+        if (!item) return;
+
+        const currentCart = getCart();
+        const curQty = currentCart[id]?.qty || 0;
+        const itemWithPhoto = { ...item, foto_url: getPhotoUrl(item) };
+        currentCart[id] = {
+          id: item.id,
+          nama: item.nama,
+          satuan: item.satuan,
+          harga: item.harga,
+          foto_url: itemWithPhoto.foto_url,
+          qty: curQty + 1,
+        };
+        saveCart(currentCart, itemWithPhoto);
+        const imgEl = btn.closest('article')?.querySelector('img') || btn;
+        flyToPlasticBag(imgEl, itemWithPhoto);
+        renderSarapan(data);
+      });
+    });
+
+    container.querySelectorAll('[data-dec]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-dec');
+        if (!id) return;
+        const currentCart = getCart();
+        const curQty = currentCart[id]?.qty || 0;
+        if (curQty <= 1) delete currentCart[id];
+        else currentCart[id].qty = curQty - 1;
+        saveCart(currentCart);
+        renderSarapan(data);
+      });
+    });
+  }
+
+  window.addEventListener('wdm:katalog-loaded', (e) => {
+    renderSarapan((e as CustomEvent<KatalogData>).detail);
+  });
+
+  const cachedKatalog = (window as unknown as { __WDM_KATALOG__?: KatalogData }).__WDM_KATALOG__;
+  if (cachedKatalog) renderSarapan(cachedKatalog);
+</script>

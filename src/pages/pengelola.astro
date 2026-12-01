@@ -1,0 +1,965 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Pengelola Warung · Warung Dian Manullang">
+  <div class="space-y-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Halaman Pengelola</h1>
+      <p class="text-[#5C5142] mt-1">
+        Kelola harga, stok, foto produk, kategori, dan pengaturan warung. Perubahan langsung tampil di website.
+      </p>
+    </div>
+
+    <!-- Form Login Pengelola -->
+    <section id="admin-login-box" class="max-w-md bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-5 space-y-4 shadow-xs">
+      <h2 class="text-lg font-extrabold">Masuk Pengelola</h2>
+      <div class="space-y-1">
+        <label for="adm-email" class="font-bold text-sm block">Email Pengelola</label>
+        <input id="adm-email" type="email" autocomplete="username" placeholder="nama@email.com" class="w-full px-3.5 py-3 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+      </div>
+      <div class="space-y-1">
+        <label for="adm-pass" class="font-bold text-sm block">Kata Sandi</label>
+        <input id="adm-pass" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-3 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+      </div>
+      <button id="adm-login-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-[#0A66C2] text-white font-extrabold cursor-pointer">
+        Masuk
+      </button>
+      <p id="adm-login-msg" class="text-sm font-bold text-[#D8381C]" role="status"></p>
+    </section>
+
+    <!-- Panel Dashboard Pengelola -->
+    <div id="admin-panel" class="hidden space-y-6">
+      <!-- Navigasi Tab Admin -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#E3D9AE] pb-3">
+        <div class="flex gap-2 overflow-x-auto pb-1" role="tablist">
+          <button type="button" data-tab="ringkasan" class="adm-tab px-4 py-2.5 rounded-xl font-bold text-sm bg-[#241B14] text-white cursor-pointer">Ringkasan</button>
+          <button type="button" data-tab="produk" class="adm-tab px-4 py-2.5 rounded-xl font-bold text-sm bg-[#FFFEF8] border-2 border-[#E3D9AE] cursor-pointer">Produk</button>
+          <button type="button" data-tab="kategori" class="adm-tab px-4 py-2.5 rounded-xl font-bold text-sm bg-[#FFFEF8] border-2 border-[#E3D9AE] cursor-pointer">Kategori</button>
+          <button type="button" data-tab="pengaturan" class="adm-tab px-4 py-2.5 rounded-xl font-bold text-sm bg-[#FFFEF8] border-2 border-[#E3D9AE] cursor-pointer">Pengaturan</button>
+          <button type="button" data-tab="kalkulator" class="adm-tab px-4 py-2.5 rounded-xl font-bold text-sm bg-[#FFFEF8] border-2 border-[#E3D9AE] cursor-pointer">Kalkulator</button>
+        </div>
+        <button id="adm-logout-btn" type="button" class="px-4 py-2 rounded-xl border-2 border-[#D8381C] text-[#D8381C] font-bold text-sm cursor-pointer">
+          Keluar
+        </button>
+      </div>
+
+      <!-- TAB 1: RINGKASAN -->
+      <section id="tab-ringkasan" class="adm-panel-tab space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4">
+            <span class="text-xs font-bold text-[#5C5142]">Total Produk</span>
+            <strong id="stat-total" class="text-2xl sm:text-3xl font-extrabold block mt-1">0</strong>
+          </div>
+          <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4">
+            <span class="text-xs font-bold text-[#5C5142]">Stok Habis</span>
+            <strong id="stat-habis" class="text-2xl sm:text-3xl font-extrabold text-[#D8381C] block mt-1">0</strong>
+          </div>
+          <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4">
+            <span class="text-xs font-bold text-[#5C5142]">Unggulan Beranda</span>
+            <strong id="stat-unggulan" class="text-2xl sm:text-3xl font-extrabold text-[#0A66C2] block mt-1">0</strong>
+          </div>
+          <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4">
+            <span class="text-xs font-bold text-[#5C5142]">Kategori</span>
+            <strong id="stat-kategori" class="text-2xl sm:text-3xl font-extrabold text-[#17703F] block mt-1">0</strong>
+          </div>
+        </div>
+
+        <div class="bg-[#FBEFA6] border-2 border-[#F3D53B] rounded-2xl p-5 space-y-3">
+          <h2 class="font-extrabold text-lg">Pintasan Cepat</h2>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" data-jump="produk" class="px-4 py-2.5 rounded-xl bg-[#D8381C] text-white font-bold text-sm cursor-pointer">+ Tambah / Ubah Produk</button>
+            <button type="button" data-jump="pengaturan" class="px-4 py-2.5 rounded-xl bg-[#0A66C2] text-white font-bold text-sm cursor-pointer">Buat Pengumuman Beranda</button>
+            <button type="button" data-jump="kalkulator" class="px-4 py-2.5 rounded-xl bg-[#FFFEF8] border-2 border-[#241B14] font-bold text-sm cursor-pointer">Buka Kalkulator Timbangan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRODUK -->
+      <section id="tab-produk" class="adm-panel-tab hidden space-y-6">
+        <!-- Form Tambah / Edit Produk -->
+        <div class="bg-[#FFFEF8] border-2 border-[#0A66C2] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between">
+            <h2 id="prod-form-title" class="text-lg font-extrabold">Tambah Produk Baru</h2>
+            <button id="prod-cancel-edit" type="button" class="hidden text-sm font-bold text-[#D8381C] underline cursor-pointer">Batal Ubah</button>
+          </div>
+
+          <input type="hidden" id="pf-id" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="pf-nama" class="font-bold text-sm block">Nama Produk *</label>
+              <input id="pf-nama" type="text" placeholder="Contoh: Indomie Goreng" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+
+            <div class="space-y-1 relative z-10">
+              <label for="pf-kat" class="font-bold text-sm block">Kategori &amp; Halaman Tujuan *</label>
+              <select id="pf-kat" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF] text-[#241B14] appearance-auto cursor-pointer">
+                <option value="">Memuat kategori...</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="pf-satuan" class="font-bold text-sm block">Satuan *</label>
+              <input id="pf-satuan" type="text" placeholder="bungkus / piring / ons / kg" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+
+            <div class="space-y-1">
+              <label for="pf-harga" class="font-bold text-sm block">Harga (Rp) *</label>
+              <input id="pf-harga" type="number" min="0" placeholder="3500" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+
+            <div class="space-y-1 sm:col-span-2">
+              <label for="pf-desk" class="font-bold text-sm block">Keterangan Singkat (Opsional)</label>
+              <input id="pf-desk" type="text" placeholder="Contoh: Rasa original 85g" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+
+            <!-- Upload Foto Produk -->
+            <div class="space-y-1.5 sm:col-span-2">
+              <label for="pf-file" class="font-bold text-sm block">Foto Produk (Otomatis dikecilkan agar hemat kuota)</label>
+              <div class="flex flex-wrap items-center gap-3">
+                <input id="pf-file" type="file" accept="image/jpeg,image/png,image/webp" class="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#0A66C2] file:text-white file:font-bold" />
+                <input id="pf-foto-url" type="hidden" />
+                <img id="pf-foto-preview" src="" alt="Pratinjau foto" class="hidden w-16 h-16 rounded-xl object-cover border-2 border-[#E3D9AE]" />
+                <button id="pf-clear-foto" type="button" class="hidden text-xs font-bold text-[#D8381C] underline cursor-pointer">Hapus foto</button>
+              </div>
+              <p id="pf-upload-status" class="text-xs text-[#5C5142]"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-5 pt-1">
+            <label class="inline-flex items-center gap-2 font-bold text-sm cursor-pointer">
+              <input id="pf-tersedia" type="checkbox" checked class="w-5 h-5 accent-[#17703F]" />
+              <span>Tersedia (Stok ada)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 font-bold text-sm cursor-pointer">
+              <input id="pf-unggulan" type="checkbox" class="w-5 h-5 accent-[#0A66C2]" />
+              <span>Tampilkan di Beranda (Unggulan)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 font-bold text-sm cursor-pointer">
+              <input id="pf-minggu" type="checkbox" class="w-5 h-5 accent-[#D8381C]" />
+              <span>Hanya Hari Minggu (Pecel)</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="pf-save-btn" type="button" class="px-6 py-3 rounded-xl bg-[#D8381C] text-white font-extrabold cursor-pointer">
+              Simpan Produk
+            </button>
+            <span id="pf-msg" class="text-sm font-bold text-[#17703F]" role="status"></span>
+          </div>
+        </div>
+
+        <!-- Filter & Daftar Produk -->
+        <div class="space-y-3 relative z-10">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="adm-prod-search" type="search" placeholder="Cari nama produk..." class="px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8]" />
+            <select id="adm-prod-filter-kat" class="px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8] text-[#241B14] appearance-auto cursor-pointer">
+              <option value="Semua">Semua Kategori</option>
+            </select>
+            <select id="adm-prod-filter-status" class="px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8] text-[#241B14] appearance-auto cursor-pointer">
+              <option value="Semua">Semua Status</option>
+              <option value="Tersedia">Tersedia Saja</option>
+              <option value="Habis">Habis Saja</option>
+            </select>
+          </div>
+
+          <div id="adm-prod-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KATEGORI -->
+      <section id="tab-kategori" class="adm-panel-tab hidden space-y-5">
+        <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-3 relative z-10">
+          <h2 class="text-lg font-extrabold">Tambah Kategori Baru</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="kat-nama" type="text" placeholder="Nama kategori (misal: Mie Instan)" class="px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            <select id="kat-halaman" class="px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF] text-[#241B14] appearance-auto cursor-pointer">
+              <option value="warung">Halaman: Warung</option>
+              <option value="sarapan">Halaman: Sarapan &amp; Pecel</option>
+              <option value="ikan">Halaman: Ikan &amp; Bumbu</option>
+              <option value="acara">Halaman: Pesan Acara</option>
+            </select>
+            <button id="kat-add-btn" type="button" class="py-2.5 px-4 rounded-xl bg-[#0A66C2] text-white font-bold cursor-pointer">
+              Tambah Kategori
+            </button>
+          </div>
+          <p id="kat-msg" class="text-sm font-bold text-[#D8381C]"></p>
+        </div>
+
+        <div id="adm-kat-list" class="space-y-2"></div>
+      </section>
+
+      <!-- TAB 4: PENGATURAN -->
+      <section id="tab-pengaturan" class="adm-panel-tab hidden">
+        <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-4">
+          <h2 class="text-lg font-extrabold">Pengaturan Informasi Warung</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label for="set-nama" class="font-bold text-sm block">Nama Warung</label>
+              <input id="set-nama" type="text" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+            <div class="space-y-1">
+              <label for="set-desa" class="font-bold text-sm block">Desa / Wilayah</label>
+              <input id="set-desa" type="text" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+            <div class="space-y-1">
+              <label for="set-wa" class="font-bold text-sm block">Nomor WhatsApp (Format 628...)</label>
+              <input id="set-wa" type="text" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+            <div class="space-y-1">
+              <label for="set-wa-tampil" class="font-bold text-sm block">Nomor WhatsApp Tampil</label>
+              <input id="set-wa-tampil" type="text" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+            <div class="space-y-1">
+              <label for="set-buka" class="font-bold text-sm block">Jam Buka (Angka Jam, misal 6)</label>
+              <input id="set-buka" type="number" min="0" max="23" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+            <div class="space-y-1">
+              <label for="set-tutup" class="font-bold text-sm block">Jam Tutup (Angka Jam, misal 21)</label>
+              <input id="set-tutup" type="number" min="0" max="23" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+            <div class="space-y-1">
+              <label for="set-lead" class="font-bold text-sm block">Batas Hari Pesan Acara (H-...)</label>
+              <input id="set-lead" type="number" min="0" max="14" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            </div>
+            <div class="space-y-1">
+              <label for="set-rumah-file" class="font-bold text-sm block">Unggah Foto Rumah Warung</label>
+              <input id="set-rumah-file" type="file" accept="image/jpeg,image/png,image/webp" class="text-sm" />
+              <input id="set-foto-rumah" type="hidden" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="set-pengumuman" class="font-bold text-sm block">Pengumuman di Beranda (Kosongkan jika tidak ada)</label>
+            <textarea id="set-pengumuman" rows="2" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]"></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label for="set-patokan" class="font-bold text-sm block">Patokan Alamat</label>
+            <textarea id="set-patokan" rows="2" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]"></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label for="set-tentang" class="font-bold text-sm block">Teks Cerita Halaman Tentang</label>
+            <textarea id="set-tentang" rows="3" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]"></textarea>
+          </div>
+
+          <label class="inline-flex items-center gap-2.5 font-bold text-sm cursor-pointer">
+            <input id="set-segera-hadir" type="checkbox" class="w-5 h-5 accent-[#0A66C2]" />
+            <span>Tampilkan bagian "Segera Hadir" (teaser layanan antar &amp; langganan) di Beranda</span>
+          </label>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button id="set-save-btn" type="button" class="px-6 py-3 rounded-xl bg-[#0A66C2] text-white font-extrabold cursor-pointer">
+              Simpan Pengaturan
+            </button>
+            <span id="set-msg" class="text-sm font-bold text-[#17703F]"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: KALKULATOR -->
+      <section id="tab-kalkulator" class="adm-panel-tab hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 space-y-3">
+          <h2 class="font-extrabold">Kalkulator Harga Acara</h2>
+          <label class="block text-xs font-bold">Jumlah Porsi <input id="k-porsi" type="number" value="30" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <label class="block text-xs font-bold">Modal Bahan/Porsi (Rp) <input id="k-bahan" type="number" value="12000" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <label class="block text-xs font-bold">Biaya Lain/Porsi (Rp) <input id="k-lain" type="number" value="3000" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <label class="block text-xs font-bold">Target Laba (%) <input id="k-laba" type="number" value="30" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <div id="k-res-acara" class="p-3 rounded-xl bg-[#FBEFA6] text-sm font-bold"></div>
+        </div>
+
+        <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 space-y-3">
+          <h2 class="font-extrabold">Kalkulator Timbangan</h2>
+          <label class="block text-xs font-bold">Harga per Kg (Rp) <input id="k-kg" type="number" value="55000" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <label class="block text-xs font-bold">Berat Timbangan (Gram) <input id="k-gram" type="number" value="250" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <div id="k-res-timbang" class="p-3 rounded-xl bg-[#FBEFA6] text-sm font-bold"></div>
+        </div>
+
+        <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 space-y-3">
+          <h2 class="font-extrabold">Kalkulator Kembalian</h2>
+          <label class="block text-xs font-bold">Total Belanja (Rp) <input id="k-tot" type="number" value="13500" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <label class="block text-xs font-bold">Uang Diterima (Rp) <input id="k-bayar" type="number" value="20000" class="w-full mt-1 px-3 py-2 rounded-lg border border-[#E3D9AE] bg-[#FBF6DF]" /></label>
+          <div id="k-res-kembali" class="p-3 rounded-xl bg-[#FBEFA6] text-sm font-bold"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { API_BASE, formatRupiah, escapeHtml, fetchKatalog } from '../lib/utils.js';
+
+  interface Kategori {
+    id: string;
+    nama: string;
+    halaman: string;
+  }
+
+  interface Produk {
+    id: string;
+    kategori_id: string;
+    nama: string;
+    deskripsi?: string;
+    satuan: string;
+    harga: number;
+    foto_url?: string;
+    tersedia: boolean;
+    unggulan: boolean;
+    hanya_minggu: boolean;
+  }
+
+  interface KatalogData {
+    pengaturan: Record<string, any>;
+    kategori: Kategori[];
+    produk: Produk[];
+  }
+
+  const TOKEN_KEY = 'wdm_admin_token';
+  const REFRESH_KEY = 'wdm_admin_refresh';
+
+  let adminKatalog: KatalogData = { pengaturan: {}, kategori: [], produk: [] };
+
+  const getInput = (id: string) => document.getElementById(id) as HTMLInputElement | null;
+  const getSelect = (id: string) => document.getElementById(id) as HTMLSelectElement | null;
+  const getTextarea = (id: string) => document.getElementById(id) as HTMLTextAreaElement | null;
+  const getImg = (id: string) => document.getElementById(id) as HTMLImageElement | null;
+
+  function getErrMsg(err: unknown): string {
+    return err instanceof Error ? err.message : String(err);
+  }
+
+  function getToken() {
+    return localStorage.getItem(TOKEN_KEY) || '';
+  }
+
+  function getGlobalKatalogFallback(): KatalogData | null {
+    const w = window as unknown as { __WDM_KATALOG__?: KatalogData };
+    return w.__WDM_KATALOG__ || null;
+  }
+
+  async function apiAdmin(path: string, options: RequestInit = {}) {
+    const existingHeaders = (options.headers as Record<string, string>) || {};
+    const headers: Record<string, string> = {
+      ...existingHeaders,
+      Authorization: `Bearer ${getToken()}`,
+    };
+    if (!(options.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+    }
+    let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+
+    // Coba refresh token otomatis jika 401
+    if (res.status === 401 && localStorage.getItem(REFRESH_KEY)) {
+      const refRes = await fetch(`${API_BASE}/api/admin/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: localStorage.getItem(REFRESH_KEY) }),
+      });
+      if (refRes.ok) {
+        const refData = await refRes.json();
+        localStorage.setItem(TOKEN_KEY, refData.access_token);
+        localStorage.setItem(REFRESH_KEY, refData.refresh_token);
+        headers.Authorization = `Bearer ${refData.access_token}`;
+        res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      }
+    }
+
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
+    return json;
+  }
+
+  /**
+   * Kecilkan gambar di browser maksimal 900px sebelum diunggah (hemat kuota sinyal desa)
+   */
+  function compressImage(file: File, maxWidth = 900): Promise<File> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let { width, height } = img;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => resolve(new File([blob || file], 'produk.webp', { type: 'image/webp' })),
+          'image/webp',
+          0.82
+        );
+      };
+      img.src = url;
+    });
+  }
+
+  async function uploadFotoFile(file: File): Promise<string> {
+    const compressed = await compressImage(file, 900);
+    const fd = new FormData();
+    fd.append('foto', compressed);
+    const res = await apiAdmin('/api/admin/upload', { method: 'POST', body: fd });
+    return res.foto_url;
+  }
+
+  async function loadAllAdminData() {
+    // 1. Muat katalog dulu (dengan fallback dari window jika API gagal)
+    try {
+      const fetched = await fetchKatalog();
+      if (fetched && Array.isArray(fetched.kategori)) {
+        adminKatalog = fetched;
+      } else {
+        const fallback = getGlobalKatalogFallback();
+        if (fallback) adminKatalog = fallback;
+      }
+    } catch {
+      const fallback = getGlobalKatalogFallback();
+      if (fallback) adminKatalog = fallback;
+    }
+
+    // Pastikan dropdown & daftar terisi dulu sebelum request ringkasan
+    renderAdminDropdowns();
+    renderAdminProdukList();
+    renderAdminKategoriList();
+    fillPengaturanForm();
+
+    // 2. Muat ringkasan statistik admin
+    const sum = await apiAdmin('/api/admin/ringkasan');
+
+    const statTotal = document.getElementById('stat-total');
+    const statHabis = document.getElementById('stat-habis');
+    const statUnggulan = document.getElementById('stat-unggulan');
+    const statKategori = document.getElementById('stat-kategori');
+
+    if (statTotal) statTotal.textContent = String(sum.total_produk ?? adminKatalog.produk.length ?? 0);
+    if (statHabis) statHabis.textContent = String(sum.produk_habis ?? 0);
+    if (statUnggulan) statUnggulan.textContent = String(sum.produk_unggulan ?? 0);
+    if (statKategori) statKategori.textContent = String(sum.total_kategori ?? adminKatalog.kategori.length ?? 0);
+  }
+
+  function renderAdminDropdowns() {
+    const kats = adminKatalog.kategori || [];
+    const pfKat = getSelect('pf-kat');
+    const filterKat = getSelect('adm-prod-filter-kat');
+
+    const mapPage: Record<string, string> = {
+      warung: 'Warung',
+      sarapan: 'Sarapan & Pecel',
+      ikan: 'Ikan & Bumbu',
+      acara: 'Pesan Acara',
+    };
+
+    if (pfKat) {
+      const prevVal = pfKat.value;
+      if (kats.length === 0) {
+        pfKat.innerHTML = `<option value="">Belum ada kategori — buat di tab Kategori</option>`;
+      } else {
+        pfKat.innerHTML = kats
+          .map((k) => `<option value="${k.id}">${escapeHtml(k.nama)} (${mapPage[k.halaman] || k.halaman})</option>`)
+          .join('');
+        if (prevVal && kats.some((k) => String(k.id) === String(prevVal))) {
+          pfKat.value = prevVal;
+        }
+      }
+    }
+
+    if (filterKat) {
+      const prevFilter = filterKat.value || 'Semua';
+      filterKat.innerHTML =
+        `<option value="Semua">Semua Kategori</option>` +
+        kats.map((k) => `<option value="${k.id}">${escapeHtml(k.nama)}</option>`).join('');
+      if (prevFilter === 'Semua' || kats.some((k) => String(k.id) === String(prevFilter))) {
+        filterKat.value = prevFilter;
+      }
+    }
+  }
+
+  function renderAdminProdukList() {
+    const listEl = document.getElementById('adm-prod-list');
+    if (!listEl) return;
+
+    const q = (getInput('adm-prod-search')?.value || '').toLowerCase();
+    const fKat = getSelect('adm-prod-filter-kat')?.value || 'Semua';
+    const fStat = getSelect('adm-prod-filter-status')?.value || 'Semua';
+
+    const prods = (adminKatalog.produk || []).filter((p) => {
+      const mQ = !q || p.nama.toLowerCase().includes(q);
+      const mK = fKat === 'Semua' || String(p.kategori_id) === String(fKat);
+      const mS = fStat === 'Semua' || (fStat === 'Tersedia' ? p.tersedia : !p.tersedia);
+      return mQ && mK && mS;
+    });
+
+    if (prods.length === 0) {
+      listEl.innerHTML = '<div class="p-6 rounded-2xl border-2 border-dashed border-[#E3D9AE] text-center text-[#5C5142]">Tidak ada produk yang cocok.</div>';
+      return;
+    }
+
+    listEl.innerHTML = prods.map((p) => {
+      const kat = (adminKatalog.kategori || []).find((k) => String(k.id) === String(p.kategori_id));
+      return `
+        <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-14 h-14 rounded-xl bg-[#FBEFA6] shrink-0 overflow-hidden flex items-center justify-center">
+              ${p.foto_url ? `<img src="${escapeHtml(p.foto_url)}" class="w-full h-full object-cover" />` : `<span class="font-display text-xl">${escapeHtml(p.nama.charAt(0))}</span>`}
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="truncate">${escapeHtml(p.nama)}</strong>
+                ${p.unggulan ? `<span class="px-2 py-0.5 rounded-full bg-[#0A66C2]/15 text-[#0A66C2] text-[11px] font-bold">Unggulan</span>` : ''}
+                ${p.hanya_minggu ? `<span class="px-2 py-0.5 rounded-full bg-[#FBEFA6] text-[#241B14] text-[11px] font-bold">Minggu</span>` : ''}
+              </div>
+              <p class="text-xs text-[#5C5142]">${escapeHtml(kat?.nama || '-')} · <strong>${formatRupiah(p.harga)}</strong> / ${escapeHtml(p.satuan)}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-toggle-id="${p.id}" data-tersedia="${p.tersedia}" class="px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${p.tersedia ? 'bg-[#17703F] text-white' : 'bg-[#85776A] text-white'}">
+              ${p.tersedia ? 'Tersedia' : 'Habis'}
+            </button>
+            <button type="button" data-edit-id="${p.id}" class="px-3 py-2 rounded-xl border-2 border-[#0A66C2] text-[#0A66C2] text-xs font-bold cursor-pointer">Ubah</button>
+            <button type="button" data-dup-id="${p.id}" class="px-3 py-2 rounded-xl border-2 border-[#E3D9AE] text-xs font-bold cursor-pointer">Duplikat</button>
+            <button type="button" data-del-id="${p.id}" class="px-3 py-2 rounded-xl border-2 border-[#D8381C] text-[#D8381C] text-xs font-bold cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Event tombol cepat Tersedia / Habis
+    listEl.querySelectorAll('[data-toggle-id]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const id = b.getAttribute('data-toggle-id');
+        if (!id) return;
+        const cur = b.getAttribute('data-tersedia') === 'true';
+        await apiAdmin(`/api/admin/produk/${id}/tersedia`, {
+          method: 'PATCH',
+          body: JSON.stringify({ tersedia: !cur }),
+        });
+        await loadAllAdminData();
+      });
+    });
+
+    // Event Edit Produk
+    listEl.querySelectorAll('[data-edit-id]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const p = adminKatalog.produk.find((x) => String(x.id) === String(b.getAttribute('data-edit-id')));
+        if (!p) return;
+
+        renderAdminDropdowns();
+
+        const formTitle = document.getElementById('prod-form-title');
+        if (formTitle) formTitle.textContent = `Ubah Produk: ${p.nama}`;
+        document.getElementById('prod-cancel-edit')?.classList.remove('hidden');
+
+        const pfId = getInput('pf-id');
+        const pfNama = getInput('pf-nama');
+        const pfKat = getSelect('pf-kat');
+        const pfSatuan = getInput('pf-satuan');
+        const pfHarga = getInput('pf-harga');
+        const pfDesk = getInput('pf-desk');
+        const pfFotoUrl = getInput('pf-foto-url');
+        const pfTersedia = getInput('pf-tersedia');
+        const pfUnggulan = getInput('pf-unggulan');
+        const pfMinggu = getInput('pf-minggu');
+
+        if (pfId) pfId.value = String(p.id);
+        if (pfNama) pfNama.value = p.nama;
+        if (pfKat) pfKat.value = String(p.kategori_id);
+        if (pfSatuan) pfSatuan.value = p.satuan;
+        if (pfHarga) pfHarga.value = String(p.harga);
+        if (pfDesk) pfDesk.value = p.deskripsi || '';
+        if (pfFotoUrl) pfFotoUrl.value = p.foto_url || '';
+        if (pfTersedia) pfTersedia.checked = p.tersedia;
+        if (pfUnggulan) pfUnggulan.checked = p.unggulan;
+        if (pfMinggu) pfMinggu.checked = p.hanya_minggu;
+
+        const prev = getImg('pf-foto-preview');
+        const clearBtn = document.getElementById('pf-clear-foto');
+        if (p.foto_url && prev) {
+          prev.src = p.foto_url;
+          prev.classList.remove('hidden');
+          clearBtn?.classList.remove('hidden');
+        } else {
+          prev?.classList.add('hidden');
+          clearBtn?.classList.add('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Event Duplikat (untuk membuat satuan ons/kg dengan nama sama)
+    listEl.querySelectorAll('[data-dup-id]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const p = adminKatalog.produk.find((x) => String(x.id) === String(b.getAttribute('data-dup-id')));
+        if (!p) return;
+        resetProductForm();
+        renderAdminDropdowns();
+
+        const formTitle = document.getElementById('prod-form-title');
+        if (formTitle) formTitle.textContent = `Duplikat Produk (${p.nama})`;
+
+        const pfNama = getInput('pf-nama');
+        const pfKat = getSelect('pf-kat');
+        const pfSatuan = getInput('pf-satuan');
+        const pfHarga = getInput('pf-harga');
+        const pfFotoUrl = getInput('pf-foto-url');
+
+        if (pfNama) pfNama.value = p.nama;
+        if (pfKat) pfKat.value = String(p.kategori_id);
+        if (pfSatuan) pfSatuan.value = p.satuan === 'ons' ? 'kg' : 'ons';
+        if (pfHarga) pfHarga.value = String(p.harga);
+        if (pfFotoUrl) pfFotoUrl.value = p.foto_url || '';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Event Hapus Produk
+    listEl.querySelectorAll('[data-del-id]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const id = b.getAttribute('data-del-id');
+        if (!id || !confirm('Yakin ingin menghapus produk ini?')) return;
+        await apiAdmin(`/api/admin/produk/${id}`, { method: 'DELETE' });
+        await loadAllAdminData();
+      });
+    });
+  }
+
+  function resetProductForm() {
+    const formTitle = document.getElementById('prod-form-title');
+    if (formTitle) formTitle.textContent = 'Tambah Produk Baru';
+    document.getElementById('prod-cancel-edit')?.classList.add('hidden');
+
+    const pfId = getInput('pf-id');
+    const pfNama = getInput('pf-nama');
+    const pfSatuan = getInput('pf-satuan');
+    const pfHarga = getInput('pf-harga');
+    const pfDesk = getInput('pf-desk');
+    const pfFotoUrl = getInput('pf-foto-url');
+    const pfFile = getInput('pf-file');
+    const pfTersedia = getInput('pf-tersedia');
+    const pfUnggulan = getInput('pf-unggulan');
+    const pfMinggu = getInput('pf-minggu');
+
+    if (pfId) pfId.value = '';
+    if (pfNama) pfNama.value = '';
+    if (pfSatuan) pfSatuan.value = '';
+    if (pfHarga) pfHarga.value = '';
+    if (pfDesk) pfDesk.value = '';
+    if (pfFotoUrl) pfFotoUrl.value = '';
+    if (pfFile) pfFile.value = '';
+    if (pfTersedia) pfTersedia.checked = true;
+    if (pfUnggulan) pfUnggulan.checked = false;
+    if (pfMinggu) pfMinggu.checked = false;
+
+    document.getElementById('pf-foto-preview')?.classList.add('hidden');
+    document.getElementById('pf-clear-foto')?.classList.add('hidden');
+  }
+
+  function renderAdminKategoriList() {
+    const el = document.getElementById('adm-kat-list');
+    if (!el) return;
+    el.innerHTML = (adminKatalog.kategori || []).map((k) => `
+      <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-xl p-3 flex items-center justify-between gap-3">
+        <div>
+          <strong>${escapeHtml(k.nama)}</strong>
+          <span class="text-xs text-[#5C5142] ml-2">Halaman: <b>${escapeHtml(k.halaman)}</b></span>
+        </div>
+        <button type="button" data-del-kat="${k.id}" class="px-3 py-1.5 rounded-lg border-2 border-[#D8381C] text-[#D8381C] text-xs font-bold cursor-pointer">Hapus</button>
+      </div>
+    `).join('');
+
+    el.querySelectorAll('[data-del-kat]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const id = b.getAttribute('data-del-kat');
+        if (!id) return;
+        try {
+          await apiAdmin(`/api/admin/kategori/${id}`, { method: 'DELETE' });
+          await loadAllAdminData();
+        } catch (err) {
+          alert(getErrMsg(err));
+        }
+      });
+    });
+  }
+
+  function fillPengaturanForm() {
+    const s = adminKatalog.pengaturan || {};
+    const setNama = getInput('set-nama');
+    const setDesa = getInput('set-desa');
+    const setWa = getInput('set-wa');
+    const setWaTampil = getInput('set-wa-tampil');
+    const setBuka = getInput('set-buka');
+    const setTutup = getInput('set-tutup');
+    const setLead = getInput('set-lead');
+    const setFotoRumah = getInput('set-foto-rumah');
+    const setPengumuman = getTextarea('set-pengumuman');
+    const setPatokan = getTextarea('set-patokan');
+    const setTentang = getTextarea('set-tentang');
+    const setSegeraHadir = getInput('set-segera-hadir');
+
+    if (setNama) setNama.value = s.nama || '';
+    if (setDesa) setDesa.value = s.desa || '';
+    if (setWa) setWa.value = s.wa || '';
+    if (setWaTampil) setWaTampil.value = s.wa_tampil || '';
+    if (setBuka) setBuka.value = String(s.buka ?? 6);
+    if (setTutup) setTutup.value = String(s.tutup ?? 21);
+    if (setLead) setLead.value = String(s.batas_hari_acara ?? 1);
+    if (setFotoRumah) setFotoRumah.value = s.foto_rumah || '';
+    if (setPengumuman) setPengumuman.value = s.pengumuman || '';
+    if (setPatokan) setPatokan.value = s.patokan_alamat || '';
+    if (setTentang) setTentang.value = s.tentang_teks || '';
+    if (setSegeraHadir) setSegeraHadir.checked = s.tampil_segera_hadir !== false;
+  }
+
+  function updateCalculators() {
+    const n = Number(getInput('k-porsi')?.value || 0);
+    const hpp = Number(getInput('k-bahan')?.value || 0) + Number(getInput('k-lain')?.value || 0);
+    const laba = Number(getInput('k-laba')?.value || 0);
+    const jual = Math.ceil((hpp * (1 + laba / 100)) / 500) * 500;
+    const resAcara = document.getElementById('k-res-acara');
+    if (resAcara) resAcara.innerHTML = `Jual/porsi: ${formatRupiah(jual)}<br/>Total (${n} porsi): ${formatRupiah(jual * n)}`;
+
+    const kg = Number(getInput('k-kg')?.value || 0);
+    const gr = Number(getInput('k-gram')?.value || 0);
+    const hargaTimbang = Math.ceil((kg * gr / 1000) / 100) * 100;
+    const resTimbang = document.getElementById('k-res-timbang');
+    if (resTimbang) resTimbang.textContent = `Harga: ${formatRupiah(hargaTimbang)}`;
+
+    const tot = Number(getInput('k-tot')?.value || 0);
+    const byr = Number(getInput('k-bayar')?.value || 0);
+    const sel = byr - tot;
+    const resKembali = document.getElementById('k-res-kembali');
+    if (resKembali) resKembali.textContent = sel >= 0 ? `Kembalian: ${formatRupiah(sel)}` : `Kurang: ${formatRupiah(-sel)}`;
+  }
+
+  function switchAdminTab(tabName: string | null) {
+    if (!tabName) return;
+    document.querySelectorAll('.adm-tab').forEach((btn) => {
+      const active = btn.getAttribute('data-tab') === tabName;
+      btn.className = active
+        ? 'adm-tab px-4 py-2.5 rounded-xl font-bold text-sm bg-[#241B14] text-white cursor-pointer'
+        : 'adm-tab px-4 py-2.5 rounded-xl font-bold text-sm bg-[#FFFEF8] border-2 border-[#E3D9AE] cursor-pointer';
+    });
+    document.querySelectorAll('.adm-panel-tab').forEach((sec) => {
+      sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+    });
+    if (tabName === 'produk') {
+      renderAdminDropdowns();
+    }
+  }
+
+  function bindAdminEvents() {
+    const panel = document.getElementById('admin-panel');
+    if (!panel || panel.dataset.bound === '1') return;
+    panel.dataset.bound = '1';
+
+    getInput('pf-file')?.addEventListener('change', async (e) => {
+      const target = e.target as HTMLInputElement | null;
+      const file = target?.files?.[0];
+      if (!file) return;
+      const st = document.getElementById('pf-upload-status');
+      if (st) st.textContent = 'Mengecilkan & mengunggah foto...';
+      try {
+        const url = await uploadFotoFile(file);
+        const pfFotoUrl = getInput('pf-foto-url');
+        if (pfFotoUrl) pfFotoUrl.value = url;
+        const prev = getImg('pf-foto-preview');
+        if (prev) {
+          prev.src = url;
+          prev.classList.remove('hidden');
+        }
+        document.getElementById('pf-clear-foto')?.classList.remove('hidden');
+        if (st) st.textContent = 'Foto berhasil diunggah.';
+      } catch (err) {
+        if (st) st.textContent = getErrMsg(err);
+      }
+    });
+
+    document.getElementById('pf-clear-foto')?.addEventListener('click', () => {
+      const pfFotoUrl = getInput('pf-foto-url');
+      if (pfFotoUrl) pfFotoUrl.value = '';
+      document.getElementById('pf-foto-preview')?.classList.add('hidden');
+      document.getElementById('pf-clear-foto')?.classList.add('hidden');
+    });
+
+    document.getElementById('prod-cancel-edit')?.addEventListener('click', resetProductForm);
+
+    document.getElementById('pf-save-btn')?.addEventListener('click', async () => {
+      const id = getInput('pf-id')?.value || '';
+      const payload = {
+        nama: getInput('pf-nama')?.value || '',
+        kategori_id: getSelect('pf-kat')?.value || '',
+        satuan: getInput('pf-satuan')?.value || '',
+        harga: getInput('pf-harga')?.value || '',
+        deskripsi: getInput('pf-desk')?.value || '',
+        foto_url: getInput('pf-foto-url')?.value || '',
+        tersedia: Boolean(getInput('pf-tersedia')?.checked),
+        unggulan: Boolean(getInput('pf-unggulan')?.checked),
+        hanya_minggu: Boolean(getInput('pf-minggu')?.checked),
+      };
+
+      const msgEl = document.getElementById('pf-msg');
+      try {
+        if (id) {
+          await apiAdmin(`/api/admin/produk/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+          if (msgEl) msgEl.textContent = 'Perubahan produk disimpan!';
+        } else {
+          await apiAdmin('/api/admin/produk', { method: 'POST', body: JSON.stringify(payload) });
+          if (msgEl) msgEl.textContent = 'Produk baru ditambahkan!';
+        }
+        resetProductForm();
+        await loadAllAdminData();
+      } catch (err) {
+        if (msgEl) msgEl.textContent = getErrMsg(err);
+      }
+    });
+
+    document.getElementById('kat-add-btn')?.addEventListener('click', async () => {
+      const katNama = getInput('kat-nama');
+      const nama = katNama?.value || '';
+      const halaman = getSelect('kat-halaman')?.value || 'warung';
+      const msg = document.getElementById('kat-msg');
+      try {
+        await apiAdmin('/api/admin/kategori', { method: 'POST', body: JSON.stringify({ nama, halaman }) });
+        if (katNama) katNama.value = '';
+        if (msg) msg.textContent = '';
+        await loadAllAdminData();
+      } catch (err) {
+        if (msg) msg.textContent = getErrMsg(err);
+      }
+    });
+
+    getInput('set-rumah-file')?.addEventListener('change', async (e) => {
+      const target = e.target as HTMLInputElement | null;
+      const file = target?.files?.[0];
+      if (!file) return;
+      const msg = document.getElementById('set-msg');
+      if (msg) msg.textContent = 'Mengunggah foto rumah...';
+      try {
+        const url = await uploadFotoFile(file);
+        const setFotoRumah = getInput('set-foto-rumah');
+        if (setFotoRumah) setFotoRumah.value = url;
+        if (msg) msg.textContent = 'Foto rumah siap, klik Simpan Pengaturan.';
+      } catch (err) {
+        if (msg) msg.textContent = getErrMsg(err);
+      }
+    });
+
+    document.getElementById('set-save-btn')?.addEventListener('click', async () => {
+      const payload = {
+        nama: getInput('set-nama')?.value || '',
+        desa: getInput('set-desa')?.value || '',
+        wa: getInput('set-wa')?.value || '',
+        wa_tampil: getInput('set-wa-tampil')?.value || '',
+        buka: Number(getInput('set-buka')?.value || 6),
+        tutup: Number(getInput('set-tutup')?.value || 21),
+        batas_hari_acara: Number(getInput('set-lead')?.value || 1),
+        foto_rumah: getInput('set-foto-rumah')?.value || '',
+        pengumuman: getTextarea('set-pengumuman')?.value || '',
+        patokan_alamat: getTextarea('set-patokan')?.value || '',
+        tentang_teks: getTextarea('set-tentang')?.value || '',
+        tampil_segera_hadir: Boolean(getInput('set-segera-hadir')?.checked),
+      };
+      const msg = document.getElementById('set-msg');
+      try {
+        await apiAdmin('/api/admin/pengaturan', { method: 'PUT', body: JSON.stringify(payload) });
+        if (msg) msg.textContent = 'Pengaturan berhasil disimpan!';
+        await loadAllAdminData();
+      } catch (err) {
+        if (msg) msg.textContent = getErrMsg(err);
+      }
+    });
+
+    ['k-porsi', 'k-bahan', 'k-lain', 'k-laba', 'k-kg', 'k-gram', 'k-tot', 'k-bayar'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', updateCalculators);
+    });
+
+    document.querySelectorAll('.adm-tab').forEach((b) => {
+      b.addEventListener('click', () => switchAdminTab(b.getAttribute('data-tab')));
+    });
+    document.querySelectorAll('[data-jump]').forEach((b) => {
+      b.addEventListener('click', () => switchAdminTab(b.getAttribute('data-jump')));
+    });
+
+    ['adm-prod-search', 'adm-prod-filter-kat', 'adm-prod-filter-status'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', renderAdminProdukList);
+      document.getElementById(id)?.addEventListener('change', renderAdminProdukList);
+    });
+
+    document.getElementById('adm-login-btn')?.addEventListener('click', async () => {
+      const email = getInput('adm-email')?.value || '';
+      const password = getInput('adm-pass')?.value || '';
+      const msg = document.getElementById('adm-login-msg');
+      if (msg) msg.textContent = 'Memeriksa akun...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal masuk.');
+
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        localStorage.setItem(REFRESH_KEY, data.refresh_token);
+        document.getElementById('admin-login-box')?.classList.add('hidden');
+        document.getElementById('admin-panel')?.classList.remove('hidden');
+        await loadAllAdminData();
+        updateCalculators();
+      } catch (err) {
+        if (msg) msg.textContent = getErrMsg(err);
+      }
+    });
+
+    document.getElementById('adm-logout-btn')?.addEventListener('click', () => {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(REFRESH_KEY);
+      window.location.reload();
+    });
+  }
+
+  async function initAdmin() {
+    bindAdminEvents();
+
+    // Isi dropdown awal dari cache global jika sudah tersedia sebelum login/API selesai
+    const fallback = getGlobalKatalogFallback();
+    if (fallback && adminKatalog.kategori.length === 0) {
+      adminKatalog = fallback;
+      renderAdminDropdowns();
+    }
+
+    if (!getToken()) return;
+    try {
+      document.getElementById('admin-login-box')?.classList.add('hidden');
+      document.getElementById('admin-panel')?.classList.remove('hidden');
+      await loadAllAdminData();
+      updateCalculators();
+    } catch {
+      localStorage.removeItem(TOKEN_KEY);
+      document.getElementById('admin-login-box')?.classList.remove('hidden');
+      document.getElementById('admin-panel')?.classList.add('hidden');
+    }
+  }
+
+  window.addEventListener('wdm:katalog-loaded', (e) => {
+    const detail = (e as CustomEvent<KatalogData>).detail;
+    if (detail && adminKatalog.kategori.length === 0) {
+      adminKatalog = detail;
+      renderAdminDropdowns();
+      renderAdminProdukList();
+      renderAdminKategoriList();
+    }
+  });
+
+  // Jalan saat muat awal maupun saat navigasi Astro View Transitions
+  initAdmin();
+  document.addEventListener('astro:page-load', initAdmin);
+</script>

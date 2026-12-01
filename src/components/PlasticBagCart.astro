@@ -1,0 +1,56 @@
+---
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isHiddenPage = currentPath === '/keranjang' || currentPath === '/pengelola';
+---
+
+<!-- Kantong Plastik Hitam Melayang (Muncul otomatis saat keranjang berisi barang) -->
+<a
+  href="/keranjang"
+  id="plastic-bag-widget"
+  data-hidden-page={isHiddenPage ? '1' : '0'}
+  aria-label="Buka keranjang kantong belanja"
+  class="hidden fixed left-3 sm:left-5 bottom-4 z-40 group flex items-end gap-2.5 focus:outline-none transition-all duration-300"
+>
+  <div class="relative w-14 h-18 sm:w-18 sm:h-22 flex items-center justify-center drop-shadow-xl transition-transform group-hover:scale-105">
+    <!-- Preview Barang Terakhir Ditambahkan (Mengintip dari mulut kantong) -->
+    <div
+      id="bag-last-item-preview"
+      class="hidden absolute -top-2.5 left-1/2 -translate-x-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#FBEFA6] border-2 border-[#F3D53B] shadow-md overflow-hidden flex items-center justify-center font-display text-base text-[#241B14] z-10 rotate-[-6deg]"
+    >
+    </div>
+
+    <!-- Ilustrasi SVG Kantong Plastik Hitam Kresek -->
+    <svg viewBox="0 0 100 120" class="w-full h-full relative z-20" aria-hidden="true">
+      <!-- Gagang Kiri & Kanan -->
+      <path d="M22 36 L22 12 C22 8 34 8 34 12 L34 36" fill="none" stroke="#18181B" stroke-width="7" stroke-linecap="round" />
+      <path d="M66 36 L66 12 C66 8 78 8 78 12 L78 36" fill="none" stroke="#18181B" stroke-width="7" stroke-linecap="round" />
+      <!-- Badan Kantong Plastik Hitam -->
+      <path
+        d="M16 34 L35 34 C40 44 60 44 65 34 L84 34 L90 104 C91 111 85 116 78 116 L22 116 C15 116 9 111 10 104 Z"
+        fill="#1F2024"
+        stroke="#09090B"
+        stroke-width="2.5"
+      />
+      <!-- Kilau Lipatan Plastik -->
+      <path d="M25 48 Q28 78 23 105" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="3" stroke-linecap="round" />
+      <path d="M74 52 Q71 80 76 104" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.5" stroke-linecap="round" />
+    </svg>
+
+    <!-- Badge Jumlah Barang -->
+    <span
+      id="bag-count-badge"
+      class="hidden absolute top-6 -right-1 z-30 min-w-[24px] h-6 px-1.5 rounded-full bg-[#DE3E1E] text-white text-xs font-extrabold flex items-center justify-center border-2 border-white shadow"
+    >
+      0
+    </span>
+  </div>
+
+  <!-- Label Ringkas Total (Muncul saat keranjang terisi) -->
+  <div
+    id="bag-summary-pill"
+    class="hidden mb-1.5 bg-[#241B14] text-[#FBF6DF] px-3 py-2 rounded-xl shadow-lg border border-[#F3D53B]/40 text-xs sm:text-sm font-bold leading-tight"
+  >
+    <div class="text-[#F3D53B] text-[10px] sm:text-[11px] uppercase tracking-wider">Kantong Belanja</div>
+    <div id="bag-total-text">0 barang</div>
+  </div>
+</a>

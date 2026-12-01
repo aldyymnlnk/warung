@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Ikan & Bumbu · Warung Dian Manullang">
+  <div class="space-y-5">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Ikan Kering &amp; Bumbu Dapur</h1>
+      <p class="text-[#5C5142] mt-1">
+        Dijual per ons atau per kilo. Silakan pilih satuan yang diinginkan pada tiap kartu barang.
+      </p>
+    </div>
+
+    <div id="ikan-chips" class="flex gap-2 overflow-x-auto pb-1"></div>
+    <div id="ikan-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+      <p class="text-sm text-[#5C5142] col-span-full">Memuat daftar ikan &amp; bumbu...</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { formatRupiah, escapeHtml } from '../lib/utils.js';
+  import { getCart, saveCart, flyToPlasticBag } from '../lib/cart.js';
+
+  interface Kategori {
+    id: string;
+    nama: string;
+    halaman: string;
+  }
+
+  interface Produk {
+    id: string;
+    kategori_id: string;
+    nama: string;
+    deskripsi?: string;
+    satuan: string;
+    harga: number;
+    foto_url?: string;
+    url?: string;
+    tersedia: boolean;
+  }
+
+  interface KatalogData {
+    kategori?: Kategori[];
+    produk?: Produk[];
+  }
+
+  let selectedCat = 'Semua';
+  let selectedUnitByName: Record<string, string> = {};
+
+  function getPhotoUrl(p?: Partial<Produk>): string {
+    return String(p?.foto_url || p?.url || '').trim();
+  }
+
+  function renderVisualHtml(photoUrl: string, nama: string): string {
+    const initial = escapeHtml((nama || '?').charAt(0).toUpperCase());
+    if (!photoUrl) {
+      return `<span class="font-display text-3xl text-[#241B14]/45">${initial}</span>`;
+    }
+    return `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(nama)}" class="w-full h-full object-cover" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-display text-3xl text-[#241B14]/45',textContent:'${initial}'}))" />`;
+  }
+
+  function renderIkan(data: KatalogData) {
+    const chipsEl = document.getElementById('ikan-chips');
+    const gridEl = document.getElementById('ikan-grid');
+    if (!chipsEl || !gridEl) return;
+
+    const kats = (data.kategori || []).filter((k) => k.halaman === 'ikan');
+    const katIds = kats.map((k) => String(k.id));
+    const allProds = (data.produk || []).filter((p) => katIds.includes(String(p.kategori_id)));
+
+    chipsEl.innerHTML = ['Semua', ...kats.map((k) => k.nama)].map((nama) => {
+      const active = selectedCat === nama;
+      return `
+        <button
+          type="button"
+          data-cat="${escapeHtml(nama)}"
+          class="px-4 py-2 rounded-full border-2 text-sm font-bold whitespace-nowrap transition ${
+            active ? 'bg-[#0A66C2] text-white border-[#0A66C2]' : 'bg-[#FFFEF8] border-[#E3D9AE] text-[#241B14]'
+          }"
+        >
+          ${escapeHtml(nama)}
+        </button>
+      `;
+    }).join('');
+
+    chipsEl.querySelectorAll('button').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedCat = b.getAttribute('data-cat') || 'Semua';
+        renderIkan(data);
+      });
+    });
+
+    const filtered = selectedCat === 'Semua'
+      ? allProds
+      : allProds.filter((p) => {
+          const k = kats.find((x) => String(x.id) === String(p.kategori_id));
+          return k && k.nama === selectedCat;
+        });
+
+    // Kelompokkan berdasarkan nama produk (untuk menggabung ons & kg dalam 1 kartu)
+    const groups: Produk[][] = [];
+    const map: Record<string, Produk[]> = {};
+    filtered.forEach((p) => {
+      const key = p.nama.toLowerCase();
+      if (!map[key]) {
+        map[key] = [];
+        groups.push(map[key]);
+      }
+      map[key].push(p);
+    });
+
+    if (groups.length === 0) {
+      gridEl.innerHTML = '<div class="col-span-full p-6 rounded-2xl border-2 border-dashed border-[#E3D9AE] text-center text-[#5C5142]">Belum ada produk pada kategori ini.</div>';
+      return;
+    }
+
+    const cart = getCart();
+
+    gridEl.innerHTML = groups.map((items) => {
+      const groupName = items[0].nama;
+      const chosenUnit = selectedUnitByName[groupName];
+      const activeItem = items.find((x) => x.satuan === chosenUnit) || items.find((x) => x.tersedia) || items[0];
+      selectedUnitByName[groupName] = activeItem.satuan;
+
+      // Ambil foto dari satuan aktif, atau fallback ke satuan lain di grup yang sama jika ada
+      const photoUrl = getPhotoUrl(activeItem) || getPhotoUrl(items.find((x) => getPhotoUrl(x)));
+
+      const qty = cart[activeItem.id]?.qty || 0;
+      const inCartNotes = items
+        .filter((x) => (cart[x.id]?.qty || 0) > 0)
+        .map((x) => `${cart[x.id].qty} ${x.satuan}`)
+        .join(', ');
+
+      return `
+        <article class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl overflow-hidden flex flex-col justify-between shadow-xs">
+          <div>
+            <div class="aspect-4/3 bg-[#FBEFA6] flex items-center justify-center overflow-hidden">
+              ${renderVisualHtml(photoUrl, groupName)}
+            </div>
+            <div class="p-3 space-y-2">
+              <h3 class="font-bold text-sm sm:text-base leading-snug">${escapeHtml(groupName)}</h3>
+              <div class="flex gap-1.5">
+                ${items.map((u) => `
+                  <button
+                    type="button"
+                    data-group="${escapeHtml(groupName)}"
+                    data-unit="${escapeHtml(u.satuan)}"
+                    class="flex-1 py-1.5 px-2 rounded-lg border-2 text-xs font-bold transition ${
+                      u.id === activeItem.id
+                        ? 'bg-[#0A66C2] text-white border-[#0A66C2]'
+                        : 'bg-[#FBF6DF] border-[#E3D9AE] text-[#241B14]'
+                    }"
+                  >
+                    ${escapeHtml(u.satuan)}
+                  </button>
+                `).join('')}
+              </div>
+              <p class="font-extrabold text-base">${formatRupiah(activeItem.harga)} <span class="text-xs font-normal text-[#5C5142]">/ ${escapeHtml(activeItem.satuan)}</span></p>
+              ${inCartNotes ? `<p class="text-xs font-bold text-[#17703F]">Di kantong: ${escapeHtml(inCartNotes)}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="p-3 pt-0">
+            ${!activeItem.tersedia
+              ? `<span class="block text-center py-2 px-3 rounded-xl bg-[#85776A]/15 text-[#85776A] text-xs font-bold">Habis</span>`
+              : qty === 0
+                ? `<button type="button" data-act="inc" data-id="${activeItem.id}" class="w-full py-2.5 px-3 rounded-xl bg-[#D8381C] text-white text-sm font-bold">Tambah</button>`
+                : `<div class="flex items-center justify-between border-2 border-[#D8381C] rounded-full overflow-hidden">
+                    <button type="button" data-act="dec" data-id="${activeItem.id}" class="w-10 h-10 bg-[#D8381C] text-white font-bold text-lg">&minus;</button>
+                    <span class="font-extrabold text-sm">${qty}</span>
+                    <button type="button" data-act="inc" data-id="${activeItem.id}" class="w-10 h-10 bg-[#D8381C] text-white font-bold text-lg">+</button>
+                  </div>`
+            }
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    gridEl.querySelectorAll('[data-unit]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const grp = b.getAttribute('data-group');
+        const unt = b.getAttribute('data-unit');
+        if (grp && unt) {
+          selectedUnitByName[grp] = unt;
+          renderIkan(data);
+        }
+      });
+    });
+
+    gridEl.querySelectorAll('[data-act]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.getAttribute('data-id');
+        const act = b.getAttribute('data-act');
+        if (!id || !act) return;
+
+        const item = allProds.find((x) => String(x.id) === String(id));
+        if (!item) return;
+
+        const currentCart = getCart();
+        const curQty = currentCart[id]?.qty || 0;
+        if (act === 'inc') {
+          const itemWithPhoto = { ...item, foto_url: getPhotoUrl(item) };
+          currentCart[id] = {
+            id: item.id,
+            nama: item.nama,
+            satuan: item.satuan,
+            harga: item.harga,
+            foto_url: itemWithPhoto.foto_url,
+            qty: curQty + 1,
+          };
+          saveCart(currentCart, itemWithPhoto);
+          const imgEl = b.closest('article')?.querySelector('img') || b;
+          flyToPlasticBag(imgEl, itemWithPhoto);
+        } else {
+          if (curQty <= 1) delete currentCart[id];
+          else currentCart[id].qty = curQty - 1;
+          saveCart(currentCart);
+        }
+        renderIkan(data);
+      });
+    });
+  }
+
+  window.addEventListener('wdm:katalog-loaded', (e) => {
+    renderIkan((e as CustomEvent<KatalogData>).detail);
+  });
+
+  const cachedKatalog = (window as unknown as { __WDM_KATALOG__?: KatalogData }).__WDM_KATALOG__;
+  if (cachedKatalog) renderIkan(cachedKatalog);
+</script>

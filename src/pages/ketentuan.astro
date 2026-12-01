@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Ketentuan Pemesanan · Warung Dian Manullang">
+  <div class="max-w-2xl mx-auto space-y-5">
+    <h1 class="text-2xl sm:text-3xl font-extrabold">Ketentuan Pemesanan</h1>
+
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-5 space-y-3 text-sm sm:text-base leading-relaxed">
+      <p>1. <b>Konfirmasi Pesanan:</b> Daftar pesanan yang dikirim melalui WhatsApp baru diproses setelah pemilik warung membalas pesan konfirmasi.</p>
+      <p>2. <b>Harga &amp; Timbangan:</b> Untuk produk timbangan (ikan kering &amp; bumbu), total akhir menyesuaikan berat timbangan aktual di warung.</p>
+      <p>3. <b>Pengambilan &amp; Pembayaran:</b> Pesanan belanja harian diambil dan dibayar langsung secara tunai di Warung Dian Manullang sesuai jadwal yang disepakati.</p>
+      <p>4. <b>Pecel Minggu &amp; Acara:</b> Menu pecel hanya tersedia pada hari Minggu. Pesanan acara wajib dipesan minimal H-1 sebelum hari pelaksanaan.</p>
+    </section>
+
+    <a id="back-link" href="/keranjang" class="inline-block px-5 py-3 rounded-xl bg-[#0A66C2] text-white font-bold">
+      &larr; Kembali ke Halaman Sebelumnya
+    </a>
+  </div>
+</BaseLayout>
+
+<script>
+  localStorage.setItem('wdm_seen_ketentuan', '1');
+  const from = new URLSearchParams(window.location.search).get('from');
+  const back = document.getElementById('back-link');
+  if (back && from === 'acara') back.setAttribute('href', '/acara');
+</script>

@@ -1,0 +1,43 @@
+<!-- Kanan Bawah: Back to Top di atas, Logo WhatsApp Terbaru di bawahnya -->
+<div class="fixed right-3 sm:right-5 bottom-4 z-40 flex flex-col items-center gap-3">
+  <!-- Tombol Back to Top -->
+  <button
+    id="btn-back-to-top"
+    type="button"
+    aria-label="Kembali ke atas"
+    class="hidden w-11 h-11 rounded-full bg-[#0A66C2] text-white shadow-lg border-2 border-white flex items-center justify-center hover:bg-[#08529C] transition"
+  >
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 15l-6-6-6 6" />
+    </svg>
+  </button>
+
+  <!-- Logo WhatsApp Terbaru Mengambang -->
+  <a
+    id="floating-wa-btn"
+    href="https://wa.me/6282113866887?text=Selamat%20datang%2C%20Warung%20Dian%20Manullang.%20Mohon%20izin%20bertanya."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Hubungi Warung Dian Manullang lewat WhatsApp"
+    class="w-14 h-14 rounded-full bg-[#25D366] text-white shadow-xl border-2 border-white flex items-center justify-center hover:scale-105 transition"
+  >
+    <svg class="w-8 h-8 fill-current" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.402L3.1 29.02l6.79-1.78a12.74 12.74 0 0 0 6.114 1.56h.006c7.058 0 12.796-5.74 12.796-12.8 0-3.42-1.332-6.636-3.75-9.054A12.715 12.715 0 0 0 16.004 3.2zm0 23.43h-.004a10.6 10.6 0 0 1-5.404-1.48l-.388-.23-4.03 1.056 1.076-3.928-.252-.402a10.576 10.576 0 0 1-1.624-5.646c0-5.856 4.766-10.62 10.626-10.62 2.838 0 5.504 1.106 7.51 3.112a10.556 10.556 0 0 1 3.11 7.512c0 5.858-4.766 10.626-10.62 10.626zm5.826-7.956c-.32-.16-1.89-.932-2.182-1.038-.294-.106-.506-.16-.72.16-.212.32-.824 1.038-1.01 1.252-.186.212-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.492.14-.652.144-.144.32-.372.48-.558.16-.186.212-.32.32-.532.106-.214.054-.4-.026-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.852.4-.294.32-1.12 1.094-1.12 2.668s1.146 3.094 1.306 3.308c.16.212 2.256 3.444 5.466 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.126.616-.092 1.89-.772 2.156-1.518.266-.746.266-1.386.186-1.518-.08-.134-.292-.214-.612-.374z"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+  const topBtn = document.getElementById('btn-back-to-top');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 260) {
+      topBtn?.classList.remove('hidden');
+    } else {
+      topBtn?.classList.add('hidden');
+    }
+  }, { passive: true });
+
+  topBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>

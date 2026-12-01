@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Kontak & Lokasi · Warung Dian Manullang">
+  <div class="max-w-2xl mx-auto space-y-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Kontak &amp; Lokasi Warung</h1>
+      <p class="text-[#5C5142] mt-1">Hubungi kami lewat WhatsApp atau datang langsung ke warung.</p>
+    </div>
+
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-5 space-y-4">
+      <div>
+        <span class="text-xs font-bold uppercase text-[#5C5142]">Alamat &amp; Patokan</span>
+        <p id="kontak-patokan" class="font-semibold mt-1">Desa Sipoltong (Tepi jalan utama desa)</p>
+      </div>
+
+      <div>
+        <span class="text-xs font-bold uppercase text-[#5C5142]">Jam Buka</span>
+        <p id="kontak-jam" class="font-semibold mt-1">Setiap hari pukul 06.00 – 21.00 WIB</p>
+      </div>
+
+      <div>
+        <span class="text-xs font-bold uppercase text-[#5C5142]">WhatsApp Warung</span>
+        <p id="kontak-wa-text" class="font-extrabold text-lg text-[#17703F] mt-0.5">0821-1386-6887</p>
+      </div>
+
+      <a
+        id="kontak-wa-btn"
+        href="https://wa.me/6282113866887"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-xl bg-[#17703F] text-white font-extrabold"
+      >
+        Chat via WhatsApp
+      </a>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function applyKontak(data: any) {
+    const cfg = data?.pengaturan || {};
+    const patokan = document.getElementById('kontak-patokan');
+    const jam = document.getElementById('kontak-jam');
+    const waTxt = document.getElementById('kontak-wa-text');
+    const waBtn = document.getElementById('kontak-wa-btn');
+
+    if (cfg.patokan_alamat && patokan) patokan.textContent = cfg.patokan_alamat;
+    if (cfg.buka != null && cfg.tutup != null && jam) {
+      jam.textContent = `Setiap hari pukul ${String(cfg.buka).padStart(2, '0')}.00 – ${String(cfg.tutup).padStart(2, '0')}.00 WIB`;
+    }
+    if (cfg.wa_tampil && waTxt) waTxt.textContent = cfg.wa_tampil;
+    if (cfg.wa && waBtn) {
+      waBtn.setAttribute('href', `https://wa.me/${cfg.wa}?text=${encodeURIComponent('Halo Warung Dian Manullang, saya ingin bertanya.')}`);
+    }
+  }
+  window.addEventListener('wdm:katalog-loaded', (e) => applyKontak((e as CustomEvent).detail));
+  if ((window as any).__WDM_KATALOG__) applyKontak((window as any).__WDM_KATALOG__);
+</script>

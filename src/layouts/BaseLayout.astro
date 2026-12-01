@@ -1,0 +1,169 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PlasticBagCart from '../components/PlasticBagCart.astro';
+import FloatingWidgets from '../components/FloatingWidgets.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Warung Dian Manullang di Desa Sipoltong. Sarapan mie, pecel Minggu, ikan kering, bumbu dapur, kebutuhan harian, dan pesanan acara lewat WhatsApp.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title} · Warung Dian Manullang</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;500;600;700;800&display=swap"
+    />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <Header />
+    <main id="main-content" class="flex-1 max-w-[1060px] w-full mx-auto px-3 sm:px-4 py-6">
+      <slot />
+    </main>
+    <Footer />
+    <PlasticBagCart />
+    <FloatingWidgets />
+
+    <script>
+      import { fetchKatalog, formatRupiah, getJakartaTime, escapeHtml } from '../lib/utils.js';
+      import { getCart, getLastItem } from '../lib/cart.js';
+
+      interface ProdukItem {
+        id: string;
+        harga: number;
+      }
+
+      function syncCartUI(produkList: ProdukItem[] = []) {
+        const cart = getCart() as Record<string, any>;
+        const lastItem = getLastItem() as { nama?: string; foto_url?: string } | null;
+        let totalQty = 0;
+        let totalRp = 0;
+
+        Object.entries(cart).forEach(([id, itemOrQty]) => {
+          const qty = typeof itemOrQty === 'object' ? Number(itemOrQty?.qty || 0) : Number(itemOrQty || 0);
+          totalQty += qty;
+          const prod = produkList.find((p) => String(p.id) === String(id));
+          const harga = prod ? Number(prod.harga || 0) : (typeof itemOrQty === 'object' ? Number(itemOrQty?.harga || 0) : 0);
+          totalRp += harga * qty;
+        });
+
+        const hdrBadge = document.getElementById('hdr-cart-badge');
+        const drawerCount = document.getElementById('drawer-cart-count');
+        const bagWidget = document.getElementById('plastic-bag-widget');
+        const bagBadge = document.getElementById('bag-count-badge');
+        const bagSummary = document.getElementById('bag-summary-pill');
+        const bagTotalText = document.getElementById('bag-total-text');
+        const bagPreview = document.getElementById('bag-last-item-preview');
+
+        if (hdrBadge) {
+          hdrBadge.textContent = String(totalQty);
+          hdrBadge.classList.toggle('hidden', totalQty === 0);
+        }
+        if (drawerCount) drawerCount.textContent = String(totalQty);
+
+        if (bagWidget) {
+          const isHiddenPage = bagWidget.getAttribute('data-hidden-page') === '1';
+          const shouldShow = totalQty > 0 && !isHiddenPage;
+          bagWidget.classList.toggle('hidden', !shouldShow);
+        }
+
+        if (bagBadge) {
+          bagBadge.textContent = String(totalQty);
+          bagBadge.classList.toggle('hidden', totalQty === 0);
+        }
+
+        if (bagSummary && bagTotalText) {
+          bagSummary.classList.toggle('hidden', totalQty === 0);
+          bagTotalText.textContent = totalRp > 0 ? `${totalQty} brg · ${formatRupiah(totalRp)}` : `${totalQty} barang`;
+        }
+
+        if (bagPreview) {
+          if (totalQty > 0 && lastItem) {
+            bagPreview.classList.remove('hidden');
+            const namaItem = lastItem.nama || '';
+            bagPreview.innerHTML = lastItem.foto_url
+              ? `<img src="${escapeHtml(lastItem.foto_url)}" alt="${escapeHtml(namaItem)}" class="w-full h-full object-cover" />`
+              : `<span>${escapeHtml(namaItem.charAt(0) || '?')}</span>`;
+          } else {
+            bagPreview.classList.add('hidden');
+            bagPreview.innerHTML = '';
+          }
+        }
+      }
+
+      async function initGlobalData() {
+        syncCartUI([]);
+        try {
+          const data = await fetchKatalog();
+          const cfg = data.pengaturan || {};
+          (window as any).__WDM_KATALOG__ = data;
+          (window as any).__WDM_DATA__ = data;
+          (window as any).__WDM_SETTINGS__ = cfg;
+
+          if (cfg.nama) {
+            const el = document.getElementById('hdr-warung-name');
+            if (el) el.textContent = cfg.nama;
+          }
+          if (cfg.desa) {
+            const el = document.getElementById('hdr-warung-desa');
+            if (el) el.textContent = cfg.desa;
+          }
+          if (cfg.nama || cfg.desa) {
+            const ftr = document.getElementById('ftr-warung-title');
+            if (ftr) ftr.textContent = `${cfg.nama || 'Warung Dian Manullang'} · ${cfg.desa || 'Desa Sipoltong'}`;
+          }
+          if (cfg.wa) {
+            const waBtn = document.getElementById('floating-wa-btn');
+            if (waBtn) {
+              waBtn.setAttribute(
+                'href',
+                `https://wa.me/${cfg.wa}?text=${encodeURIComponent(`Selamat datang, ${cfg.nama || 'Warung Dian Manullang'}. Mohon izin bertanya.`)}`
+              );
+            }
+          }
+
+          const buka = Number(cfg.buka ?? 6);
+          const tutup = Number(cfg.tutup ?? 21);
+          const jkt = getJakartaTime();
+          const isOpen = jkt.hour >= buka && jkt.hour < tutup;
+          const dot = document.getElementById('warung-status-dot');
+          const txt = document.getElementById('warung-status-text');
+          if (dot && txt) {
+            dot.className = `w-2.5 h-2.5 rounded-full ${isOpen ? 'bg-[#17703F] ring-4 ring-[#17703F]/20' : 'bg-[#85776A]'}`;
+            txt.textContent = isOpen ? 'Buka sekarang' : `Tutup · Buka ${String(buka).padStart(2, '0')}.00`;
+          }
+
+          syncCartUI(data.produk || []);
+          window.dispatchEvent(new CustomEvent('wdm:katalog-loaded', { detail: data }));
+          window.dispatchEvent(new CustomEvent('wdm:data-ready', { detail: data }));
+        } catch (err) {
+          const txt = document.getElementById('warung-status-text');
+          if (txt) txt.textContent = 'Warung Desa Sipoltong';
+          window.dispatchEvent(new CustomEvent('wdm:data-error', { detail: err }));
+        }
+      }
+
+      window.addEventListener('wdm:cart-updated', () => {
+        const produk = (window as any).__WDM_KATALOG__?.produk || [];
+        syncCartUI(produk);
+      });
+
+      initGlobalData();
+    </script>
+  </body>
+</html>

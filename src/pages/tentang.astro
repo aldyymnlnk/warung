@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Tentang Warung"
+  description="Mengenal lebih dekat Warung Dian Manullang di Desa Sipoltong — usaha keluarga yang menyediakan sarapan pagi, pecel Minggu, ikan kering, bumbu dapur, dan kebutuhan harian."
+>
+  <div class="grid gap-8">
+    <!-- Hero / Pengantar Utama -->
+    <section class="grid lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-6 space-y-3.5">
+        <p id="tentang-eyebrow" class="text-xs font-extrabold uppercase tracking-[0.14em] text-[#D8381C]">
+          Usaha Keluarga · Desa Sipoltong
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight text-[#241B14]">
+          Melayani Kebutuhan Harian &amp; Dapur Keluarga Warga
+        </h1>
+        <p class="text-[#5C5142] text-base sm:text-lg leading-relaxed">
+          Berawal dari keinginan menyediakan bahan pangan segar dan sarapan hangat di tepi jalan desa, <strong class="text-[#241B14]">Warung Dian Manullang</strong> hadir menjadi bagian dari keseharian warga Desa Sipoltong dan sekitarnya.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a
+            href="/warung"
+            class="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#D8381C] text-white font-bold inline-flex items-center justify-center hover:opacity-95"
+          >
+            Lihat Barang Warung
+          </a>
+          <a
+            href="/kontak"
+            class="min-h-[46px] px-5 py-2.5 rounded-xl border-2 border-[#0A66C2] text-[#0A5BB0] font-bold inline-flex items-center justify-center hover:bg-[#0A66C2]/10"
+          >
+            Lokasi &amp; Kontak
+          </a>
+        </div>
+      </div>
+
+      <figure class="lg:col-span-6 relative rounded-2xl overflow-hidden shadow-md border-b-8 border-[#DE3E1E] bg-[#FBEFA6]">
+        <img
+          id="tentang-img"
+          src="/assets/img/warung.jpg"
+          alt="Bangunan Warung Dian Manullang di Desa Sipoltong"
+          class="w-full h-auto aspect-[16/9] object-cover"
+        />
+        <figcaption class="absolute left-3 bottom-3 px-3 py-1.5 rounded-lg bg-white/95 text-xs sm:text-sm font-bold text-[#241B14] shadow">
+          <span id="tentang-caption-nama">Warung Dian Manullang</span> · <span id="tentang-caption-desa">Desa Sipoltong</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Cerita & Komitmen Warung (Tersinkronisasi dengan Pengaturan Pengelola) -->
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-5 sm:p-7 space-y-4 shadow-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-7 rounded-full bg-[#D8381C]"></span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#241B14]">Cerita &amp; Komitmen Kami</h2>
+      </div>
+
+      <div class="space-y-3.5 text-[#241B14] text-base leading-relaxed">
+        <p id="tentang-cerita">
+          Warung Dian Manullang adalah usaha keluarga di Desa Sipoltong yang menyediakan kebutuhan harian rumah tangga, sarapan mie setiap pagi, pecel khas hari Minggu, serta beragam ikan kering dan bumbu dapur pilihan. Kami menjaga kualitas bahan, takaran timbangan yang jujur, serta harga yang bersahabat bagi seluruh warga.
+        </p>
+        <p class="text-[#5C5142]">
+          Untuk memudahkan Bapak/Ibu yang sibuk di rumah maupun di ladang, kami menghadirkan katalog digital ini agar daftar barang, ketersediaan stok, dan perkiraan total belanja dapat dicek terlebih dahulu sebelum dikirim lewat WhatsApp dan diambil langsung di warung tanpa antre lama.
+        </p>
+      </div>
+    </section>
+
+    <!-- Empat Pilar Layanan Utama -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#241B14]">Apa yang Kami Sediakan</h2>
+        <p class="text-sm sm:text-base text-[#5C5142] mt-1">
+          Empat bagian utama yang siap memenuhi kebutuhan pagi hingga keperluan acara keluarga.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <article class="p-5 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#F3D53B] space-y-2 shadow-xs">
+          <h3 class="font-extrabold text-lg">1. Sarapan Pagi &amp; Pecel Hari Minggu</h3>
+          <p class="text-sm text-[#5C5142] leading-relaxed">
+            Setiap pagi kami memasak mie kuah dan mie goreng hangat dari mie lidi pilihan. Khusus pada <strong class="text-[#241B14]">hari Minggu</strong>, tersedia sajian pecel dengan bumbu kacang racikan rumah, sayuran segar, dan mie yang sudah akrab di lidah warga sekitar.
+          </p>
+          <a href="/sarapan" class="inline-block pt-1 text-sm font-extrabold text-[#D8381C] hover:underline">
+            Buka menu sarapan &rarr;
+          </a>
+        </article>
+
+        <article class="p-5 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#DE3E1E] space-y-2 shadow-xs">
+          <h3 class="font-extrabold text-lg">2. Ikan Kering &amp; Bumbu Dapur</h3>
+          <p class="text-sm text-[#5C5142] leading-relaxed">
+            Menyediakan ikan asin, teri, bawang merah, bawang putih, cabai, asam, dan rempah dapur lainnya. Bapak/Ibu bebas membeli sesuai kebutuhan dapur, mulai dari takaran <strong class="text-[#241B14]">per ons hingga per kilogram</strong>.
+          </p>
+          <a href="/ikan-bumbu" class="inline-block pt-1 text-sm font-extrabold text-[#D8381C] hover:underline">
+            Cek harga per ons &amp; kg &rarr;
+          </a>
+        </article>
+
+        <article class="p-5 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#0A66C2] space-y-2 shadow-xs">
+          <h3 class="font-extrabold text-lg">3. Kebutuhan Warung Eceran</h3>
+          <p class="text-sm text-[#5C5142] leading-relaxed">
+            Sembako harian seperti beras, minyak goreng, gula, garam, telur, mie instan, minuman, hingga kebutuhan rumah tangga ringan yang dapat dibeli satuan maupun eceran kapan saja selama jam buka.
+          </p>
+          <a href="/warung" class="inline-block pt-1 text-sm font-extrabold text-[#D8381C] hover:underline">
+            Belanja kebutuhan harian &rarr;
+          </a>
+        </article>
+
+        <article class="p-5 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#17703F] space-y-2 shadow-xs">
+          <h3 class="font-extrabold text-lg">4. Pesanan Makanan untuk Acara</h3>
+          <p class="text-sm text-[#5C5142] leading-relaxed">
+            Menerima pemesanan porsi banyak untuk arisan, syukuran, rapat keluarga, maupun paket makan pekerja ladang. Pemesanan dilayani paling lambat <strong class="text-[#241B14]"><span id="tentang-lead-days">1</span> hari sebelumnya</strong> agar bahan dapat disiapkan segar.
+          </p>
+          <a href="/pesan-acara" class="inline-block pt-1 text-sm font-extrabold text-[#D8381C] hover:underline">
+            Rencanakan pesanan acara &rarr;
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Mengapa Warga Memilih Kami -->
+    <section class="p-5 sm:p-6 rounded-2xl bg-[#FBEFA6] border-2 border-[#F3D53B] space-y-4">
+      <h2 class="text-lg sm:text-xl font-extrabold text-[#241B14]">Nilai yang Selalu Kami Jaga</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="p-4 rounded-xl bg-[#FFFEF8] border border-[#E3D9AE] space-y-1">
+          <strong class="block text-base text-[#0A66C2]">Takaran Jujur &amp; Jelas</strong>
+          <p class="text-sm text-[#5C5142]">Penimbangan dilakukan teliti sesuai permintaan ons atau kilogram dengan harga transparan.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FFFEF8] border border-[#E3D9AE] space-y-1">
+          <strong class="block text-base text-[#17703F]">Pesan Praktis Tanpa Akun</strong>
+          <p class="text-sm text-[#5C5142]">Tidak perlu daftar kata sandi atau pasang aplikasi—cukup pilih barang dan kirim ke WhatsApp.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FFFEF8] border border-[#E3D9AE] space-y-1">
+          <strong class="block text-base text-[#D8381C]">Ambil &amp; Bayar di Tempat</strong>
+          <p class="text-sm text-[#5C5142]">Barang disiapkan lebih dulu sehingga Bapak/Ibu tinggal datang sesuai jam yang dipilih dan bayar tunai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ringkasan Operasional & Lokasi (Otomatis dari Pengaturan) -->
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
+      <h2 class="text-lg sm:text-xl font-extrabold text-[#241B14]">Informasi Operasional Warung</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+        <div class="p-3.5 rounded-xl bg-[#FBF6DF] border border-[#E3D9AE]">
+          <span class="text-xs font-bold uppercase text-[#5C5142] block">Jam Operasional</span>
+          <strong id="tentang-jam" class="text-base text-[#241B14] mt-1 block">06.00 – 21.00 WIB (Setiap Hari)</strong>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#FBF6DF] border border-[#E3D9AE]">
+          <span class="text-xs font-bold uppercase text-[#5C5142] block">Lokasi &amp; Patokan</span>
+          <strong id="tentang-patokan" class="text-base text-[#241B14] mt-1 block">Desa Sipoltong (Tepi jalan utama desa)</strong>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#FBF6DF] border border-[#E3D9AE]">
+          <span class="text-xs font-bold uppercase text-[#5C5142] block">Kontak WhatsApp</span>
+          <strong id="tentang-wa" class="text-base text-[#17703F] mt-1 block">0821-1386-6887</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner Ajakan (CTA) -->
+    <section class="roof-pattern p-5 sm:p-6 rounded-2xl text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-xl">
+        <h2 class="text-xl sm:text-2xl font-extrabold">Siap berbelanja untuk kebutuhan hari ini?</h2>
+        <p class="text-[#E6EEFB] text-sm sm:text-base">
+          Pilih barang dari rumah sekarang, lalu ambil di warung pada jam yang Bapak/Ibu tentukan.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a
+          href="/warung"
+          class="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#F3D53B] text-[#241B14] font-extrabold inline-flex items-center justify-center"
+        >
+          Mulai Belanja
+        </a>
+        <a
+          href="/cara-pakai"
+          class="min-h-[46px] px-5 py-2.5 rounded-xl bg-white/15 border border-white/40 text-white font-bold inline-flex items-center justify-center hover:bg-white/25"
+        >
+          Cara Memesan
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const LOCAL_WARUNG_IMG = '/assets/img/warung.jpg';
+  const DEFAULT_HOUSE_SVG =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#FBEFA6"/><polygon points="140,220 400,70 660,220" fill="#DE3E1E"/><rect x="180" y="220" width="440" height="190" fill="#FFFEF8" stroke="#241B14" stroke-width="6"/><rect x="350" y="290" width="100" height="120" fill="#0A66C2"/><text x="400" y="265" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#241B14">WARUNG DIAN MANULLANG</text></svg>`
+    );
+
+  const imgEl = document.getElementById('tentang-img') as HTMLImageElement | null;
+  if (imgEl) {
+    imgEl.src = LOCAL_WARUNG_IMG;
+    imgEl.onerror = () => {
+      if (!imgEl.src.endsWith(LOCAL_WARUNG_IMG)) {
+        imgEl.src = LOCAL_WARUNG_IMG;
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = DEFAULT_HOUSE_SVG;
+      }
+    };
+  }
+
+  function applyTentang(data: any) {
+    const cfg = data?.pengaturan || {};
+
+    if (cfg.nama) {
+      const capNama = document.getElementById('tentang-caption-nama');
+      if (capNama) capNama.textContent = cfg.nama;
+    }
+    if (cfg.desa) {
+      const eb = document.getElementById('tentang-eyebrow');
+      const capDesa = document.getElementById('tentang-caption-desa');
+      if (eb) eb.textContent = `Usaha Keluarga · ${cfg.desa}`;
+      if (capDesa) capDesa.textContent = cfg.desa;
+    }
+    if (cfg.foto_rumah && imgEl) {
+      imgEl.src = String(cfg.foto_rumah).trim();
+    }
+    if (cfg.tentang_teks) {
+      const teksEl = document.getElementById('tentang-cerita');
+      if (teksEl) teksEl.textContent = cfg.tentang_teks;
+    }
+    if (cfg.batas_hari_acara != null) {
+      const leadEl = document.getElementById('tentang-lead-days');
+      if (leadEl) leadEl.textContent = String(cfg.batas_hari_acara);
+    }
+    if (cfg.buka != null && cfg.tutup != null) {
+      const jamEl = document.getElementById('tentang-jam');
+      if (jamEl) {
+        jamEl.textContent = `${String(cfg.buka).padStart(2, '0')}.00 – ${String(cfg.tutup).padStart(2, '0')}.00 WIB (Setiap Hari)`;
+      }
+    }
+    if (cfg.patokan_alamat) {
+      const patokanEl = document.getElementById('tentang-patokan');
+      if (patokanEl) patokanEl.textContent = cfg.patokan_alamat;
+    }
+    if (cfg.wa_tampil) {
+      const waEl = document.getElementById('tentang-wa');
+      if (waEl) waEl.textContent = cfg.wa_tampil;
+    }
+  }
+
+  window.addEventListener('wdm:katalog-loaded', (e) => applyTentang((e as CustomEvent).detail));
+  if ((window as any).__WDM_KATALOG__) applyTentang((window as any).__WDM_KATALOG__);
+</script>

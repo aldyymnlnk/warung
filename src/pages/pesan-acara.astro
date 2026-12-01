@@ -1,0 +1,353 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Pesan Acara · Warung Dian Manullang">
+  <div class="space-y-6 max-w-2xl mx-auto">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Pesan untuk Acara</h1>
+      <p class="text-[#5C5142] mt-1">
+        Melayani arisan, syukuran, rapat keluarga, dan makan pekerja ladang. Mohon memesan paling lambat <span id="acara-lead-info">1</span> hari sebelumnya.
+      </p>
+    </div>
+
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+      <div class="space-y-1.5">
+        <span class="font-bold block">Jenis Acara</span>
+        <div id="ev-jenis-chips" class="flex flex-wrap gap-2">
+          {['Arisan', 'Syukuran', 'Acara keluarga', 'Rapat / Pertemuan', 'Makan pekerja ladang', 'Lainnya'].map((j, idx) => (
+            <button
+              type="button"
+              data-jenis={j}
+              class:list={[
+                'px-3.5 py-2 rounded-full border-2 text-xs sm:text-sm font-bold',
+                idx === 0 ? 'bg-[#0A66C2] text-white border-[#0A66C2]' : 'bg-[#FBF6DF] border-[#E3D9AE]',
+              ]}
+            >
+              {j}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="ev-nama" class="font-bold text-sm block">Nama Pemesan *</label>
+          <input id="ev-nama" type="text" placeholder="Nama Bapak/Ibu" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+        </div>
+        <div class="space-y-1">
+          <label for="ev-orang" class="font-bold text-sm block">Perkiraan Jumlah Orang</label>
+          <input id="ev-orang" type="number" min="1" placeholder="Contoh: 30" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+        </div>
+        <div class="space-y-1">
+          <label for="ev-tgl" class="font-bold text-sm block">Tanggal Acara *</label>
+          <input id="ev-tgl" type="date" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+        </div>
+        <div class="space-y-1">
+          <label for="ev-jam" class="font-bold text-sm block">Jam Dibutuhkan</label>
+          <input id="ev-jam" type="time" value="12:00" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Menu Acara -->
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+      <div>
+        <h2 class="text-lg font-extrabold">Pilih Menu &amp; Jumlah</h2>
+        <p class="text-xs text-[#5C5142]">Harga akhir dikonfirmasi pemilik warung melalui WhatsApp.</p>
+      </div>
+      <div id="ev-menu-list" class="divide-y divide-dashed divide-[#E3D9AE]">
+        <p class="text-sm text-[#5C5142]">Memuat menu acara...</p>
+      </div>
+
+      <div class="space-y-1 pt-2">
+        <label for="ev-hari" class="font-bold text-sm block">Berapa Hari? (Isi 1 jika hanya sekali)</label>
+        <input id="ev-hari" type="number" min="1" max="60" value="1" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+        <p class="text-xs text-[#5C5142]">Untuk langganan harian pekerja ladang, jumlah menu dihitung per hari.</p>
+      </div>
+
+      <div class="pt-3 border-t-2 border-[#241B14] flex justify-between items-center font-extrabold text-lg">
+        <span>Perkiraan Total</span>
+        <span id="ev-total">Rp 0</span>
+      </div>
+    </section>
+
+    <!-- Cara Terima -->
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+      <div class="space-y-1">
+        <label for="ev-terima" class="font-bold text-sm block">Cara Terima</label>
+        <select id="ev-terima" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]">
+          <option value="Ambil di warung">Ambil di warung</option>
+          <option value="Mohon diantar (ketersediaan dikonfirmasi warung)">Mohon diantar (ketersediaan dikonfirmasi warung)</option>
+        </select>
+      </div>
+      <div id="ev-lokasi-wrap" class="hidden space-y-1">
+        <label for="ev-lokasi" class="font-bold text-sm block">Lokasi Pengantaran</label>
+        <input id="ev-lokasi" type="text" placeholder="Patokan atau alamat acara" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+      </div>
+      <div class="space-y-1">
+        <label for="ev-catatan" class="font-bold text-sm block">Catatan Tambahan</label>
+        <textarea id="ev-catatan" rows="2" placeholder="Contoh: sambal dipisah" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]"></textarea>
+      </div>
+    </section>
+
+    <!-- Persetujuan -->
+    <section class="p-4 rounded-2xl bg-[#FBEFA6] border-2 border-[#F3D53B] space-y-3">
+      <strong class="block">Persetujuan</strong>
+      <div class="flex flex-wrap gap-2">
+        <a href="/ketentuan?from=acara" class="px-3 py-1.5 rounded-full border-2 border-[#241B14] bg-[#FFFEF8] text-xs font-bold">Baca Ketentuan</a>
+        <a href="/privasi?from=acara" class="px-3 py-1.5 rounded-full border-2 border-[#241B14] bg-[#FFFEF8] text-xs font-bold">Baca Kebijakan Privasi</a>
+      </div>
+      <label class="flex items-start gap-2.5 cursor-pointer">
+        <input id="ev-agree" type="checkbox" disabled class="w-5 h-5 mt-0.5 accent-[#D8381C]" />
+        <span class="text-sm font-semibold">Saya telah membaca dan menyetujui Ketentuan dan Kebijakan Privasi.</span>
+      </label>
+    </section>
+
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+      <pre id="ev-preview" class="p-3 rounded-xl bg-[#FBF6DF] border border-dashed border-[#E3D9AE] text-xs sm:text-sm whitespace-pre-wrap font-sans"></pre>
+      <a
+        id="ev-send-btn"
+        href="#acara"
+        aria-disabled="true"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="block w-full text-center py-3.5 px-5 rounded-xl bg-[#17703F] text-white font-extrabold opacity-45 pointer-events-none"
+      >
+        Kirim Pesanan Acara via WhatsApp
+      </a>
+      <p id="ev-hint" class="text-xs text-[#5C5142]"></p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { formatRupiah, escapeHtml, logOrderToSpreadsheet } from '../lib/utils.js';
+
+  interface Kategori {
+    id: string;
+    nama: string;
+    halaman: string;
+  }
+
+  interface Produk {
+    id: string;
+    kategori_id: string;
+    nama: string;
+    satuan: string;
+    harga: number;
+    tersedia: boolean;
+  }
+
+  interface KatalogData {
+    kategori?: Kategori[];
+    produk?: Produk[];
+  }
+
+  let selectedJenis = 'Arisan';
+  let evMenuItems: Produk[] = [];
+  let evQuantities: Record<string, number> = {};
+
+  const namaEl = document.getElementById('ev-nama') as HTMLInputElement | null;
+  const orangEl = document.getElementById('ev-orang') as HTMLInputElement | null;
+  const tglEl = document.getElementById('ev-tgl') as HTMLInputElement | null;
+  const jamEl = document.getElementById('ev-jam') as HTMLInputElement | null;
+  const hariEl = document.getElementById('ev-hari') as HTMLInputElement | null;
+  const terimaEl = document.getElementById('ev-terima') as HTMLSelectElement | null;
+  const lokasiEl = document.getElementById('ev-lokasi') as HTMLInputElement | null;
+  const catatanEl = document.getElementById('ev-catatan') as HTMLTextAreaElement | null;
+  const agreeEl = document.getElementById('ev-agree') as HTMLInputElement | null;
+
+  function getSettings(): Record<string, any> {
+    return (window as unknown as { __WDM_SETTINGS__?: Record<string, any> }).__WDM_SETTINGS__ || {};
+  }
+
+  function getMinDateStr() {
+    const lead = Number(getSettings().batas_hari_acara ?? 1);
+    const d = new Date(Date.now() + 7 * 3600 * 1000 + lead * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function syncMinDate() {
+    const minStr = getMinDateStr();
+    if (tglEl) tglEl.min = minStr;
+    const infoEl = document.getElementById('acara-lead-info');
+    if (infoEl) infoEl.textContent = String(getSettings().batas_hari_acara ?? 1);
+  }
+
+  function updateEvForm() {
+    const seenBoth =
+      localStorage.getItem('wdm_seen_ketentuan') === '1' &&
+      localStorage.getItem('wdm_seen_privasi') === '1';
+    if (agreeEl) agreeEl.disabled = !seenBoth;
+
+    const hari = Math.max(1, parseInt(hariEl?.value || '1', 10) || 1);
+    let subTotal = 0;
+    const chosenLines: string[] = [];
+
+    evMenuItems.forEach((p) => {
+      const q = evQuantities[p.id] || 0;
+      if (q > 0) {
+        subTotal += q * p.harga;
+        chosenLines.push(`- ${q} x ${p.nama} (${p.satuan}) @${formatRupiah(p.harga)}`);
+      }
+    });
+
+    const grandTotal = subTotal * hari;
+    const totEl = document.getElementById('ev-total');
+    if (totEl) totEl.textContent = formatRupiah(grandTotal);
+
+    const msgLines = [
+      'Selamat datang, Warung Dian Manullang. Mohon izin memesan untuk acara:',
+      `Jenis acara: ${selectedJenis}`,
+      `Nama pemesan: ${(namaEl?.value || '').trim() || '...'}`,
+      `Tanggal: ${tglEl?.value || '...'} | Jam: ${jamEl?.value || '12:00'}`,
+    ];
+    if (orangEl?.value) msgLines.push(`Perkiraan jumlah orang: ${orangEl.value}`);
+    msgLines.push('Menu:');
+    msgLines.push(...(chosenLines.length ? chosenLines : ['- (belum dipilih)']));
+    if (hari > 1) msgLines.push(`Durasi: ${hari} hari (jumlah di atas per hari)`);
+    msgLines.push(`Perkiraan total: ${formatRupiah(grandTotal)}`);
+    msgLines.push(`Cara terima: ${terimaEl?.value || 'Ambil di warung'}`);
+    const lokasiVal = (lokasiEl?.value || '').trim();
+    if (terimaEl?.value !== 'Ambil di warung' && lokasiVal) {
+      msgLines.push(`Lokasi antar: ${lokasiVal}`);
+    }
+    const catatanVal = (catatanEl?.value || '').trim();
+    if (catatanVal) msgLines.push(`Catatan: ${catatanVal}`);
+    msgLines.push('Mohon konfirmasi menu, harga akhir, dan jadwalnya. Terima kasih.');
+
+    const fullMsg = msgLines.join('\n');
+    const prevEl = document.getElementById('ev-preview');
+    if (prevEl) prevEl.textContent = fullMsg;
+
+    let err = '';
+    if (chosenLines.length === 0) err = 'Mohon isi jumlah minimal satu menu acara.';
+    else if (!(namaEl?.value || '').trim()) err = 'Mohon isi nama pemesan.';
+    else if (!tglEl?.value) err = 'Mohon pilih tanggal acara.';
+    else if (tglEl.value < getMinDateStr()) err = `Pemesanan acara minimal ${getSettings().batas_hari_acara ?? 1} hari sebelumnya.`;
+    else if (!seenBoth) err = 'Mohon buka Ketentuan dan Kebijakan Privasi terlebih dahulu.';
+    else if (!agreeEl?.checked) err = 'Mohon centang kotak persetujuan.';
+
+    const btn = document.getElementById('ev-send-btn');
+    const hint = document.getElementById('ev-hint');
+    const waNum = getSettings().wa || '6282113866887';
+
+    if (btn) {
+      btn.setAttribute('aria-disabled', String(Boolean(err)));
+      btn.classList.toggle('opacity-45', Boolean(err));
+      btn.classList.toggle('pointer-events-none', Boolean(err));
+      btn.setAttribute('href', err ? '#acara' : `https://wa.me/${waNum}?text=${encodeURIComponent(fullMsg)}`);
+    }
+    if (hint) {
+      hint.textContent = err || 'Siap dikirim. Pemilik warung akan membalas di WhatsApp untuk konfirmasi.';
+    }
+  }
+
+  function renderMenuAcara(data: KatalogData) {
+    const kats = (data.kategori || []).filter((k) => k.halaman === 'acara').map((k) => k.id);
+    evMenuItems = (data.produk || []).filter((p) => kats.includes(p.kategori_id));
+    const listEl = document.getElementById('ev-menu-list');
+    if (!listEl) return;
+
+    if (evMenuItems.length === 0) {
+      listEl.innerHTML = '<p class="text-sm text-[#5C5142]">Menu acara belum diisi oleh pengelola.</p>';
+      return;
+    }
+
+    listEl.innerHTML = evMenuItems.map((p) => `
+      <div class="py-3 flex items-center justify-between gap-3">
+        <div>
+          <strong class="block text-sm sm:text-base">${escapeHtml(p.nama)}</strong>
+          <span class="text-xs text-[#5C5142]">${formatRupiah(p.harga)} / ${escapeHtml(p.satuan)}</span>
+        </div>
+        ${p.tersedia
+          ? `<input type="number" min="0" max="999" placeholder="0" data-ev-pid="${p.id}" class="w-24 text-center font-extrabold py-2 px-2 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />`
+          : `<span class="px-3 py-1 rounded-lg bg-[#85776A]/15 text-[#85776A] text-xs font-bold">Habis</span>`
+        }
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('[data-ev-pid]').forEach((node) => {
+      const inp = node as HTMLInputElement;
+      inp.addEventListener('input', () => {
+        const pid = inp.getAttribute('data-ev-pid');
+        if (pid) {
+          evQuantities[pid] = Math.max(0, parseInt(inp.value, 10) || 0);
+          updateEvForm();
+        }
+      });
+    });
+
+    syncMinDate();
+    updateEvForm();
+  }
+
+  document.querySelectorAll('#ev-jenis-chips button').forEach((b) => {
+    b.addEventListener('click', () => {
+      selectedJenis = b.getAttribute('data-jenis') || 'Arisan';
+      document.querySelectorAll('#ev-jenis-chips button').forEach((x) => {
+        const active = x === b;
+        x.className = `px-3.5 py-2 rounded-full border-2 text-xs sm:text-sm font-bold ${
+          active ? 'bg-[#0A66C2] text-white border-[#0A66C2]' : 'bg-[#FBF6DF] border-[#E3D9AE]'
+        }`;
+      });
+      updateEvForm();
+    });
+  });
+
+  terimaEl?.addEventListener('change', () => {
+    document.getElementById('ev-lokasi-wrap')?.classList.toggle('hidden', terimaEl.value === 'Ambil di warung');
+    updateEvForm();
+  });
+
+  document.getElementById('ev-send-btn')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLAnchorElement;
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+
+    const hari = Math.max(1, parseInt(hariEl?.value || '1', 10) || 1);
+    const items = evMenuItems
+      .filter((p) => (evQuantities[p.id] || 0) > 0)
+      .map((p) => {
+        const qtyTotal = evQuantities[p.id] * hari;
+        return {
+          nama: p.nama,
+          satuan: p.satuan,
+          qty: qtyTotal,
+          harga: p.harga,
+          subtotal: qtyTotal * p.harga,
+        };
+      });
+
+    if (items.length === 0) return;
+
+    const total = items.reduce((acc, x) => acc + x.subtotal, 0);
+    const catatanGabung = [
+      terimaEl?.value || 'Ambil di warung',
+      lokasiEl?.value ? `Lokasi: ${lokasiEl.value.trim()}` : '',
+      orangEl?.value ? `Estimasi ${orangEl.value} orang` : '',
+      catatanEl?.value ? catatanEl.value.trim() : '',
+    ].filter(Boolean).join(' | ');
+
+    logOrderToSpreadsheet({
+      jenis: `Acara (${selectedJenis})`,
+      nama: (namaEl?.value || '').trim(),
+      jadwal: `${tglEl?.value || '-'} jam ${jamEl?.value || '12:00'} (${hari} hari)`,
+      items,
+      total,
+      catatan: catatanGabung,
+    });
+  });
+
+  [namaEl, orangEl, tglEl, jamEl, hariEl, lokasiEl, catatanEl, agreeEl].forEach((el) => {
+    el?.addEventListener('input', updateEvForm);
+    el?.addEventListener('change', updateEvForm);
+  });
+
+  window.addEventListener('wdm:katalog-loaded', (e) => {
+    renderMenuAcara((e as CustomEvent<KatalogData>).detail);
+  });
+
+  const cachedKatalog = (window as unknown as { __WDM_KATALOG__?: KatalogData }).__WDM_KATALOG__;
+  if (cachedKatalog) renderMenuAcara(cachedKatalog);
+</script>

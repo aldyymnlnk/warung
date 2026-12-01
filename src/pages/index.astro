@@ -1,16 +1,349 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Beranda · Warung Dian Manullang">
+  <div class="grid gap-8">
+    <!-- Pengumuman Dinamis -->
+    <div id="home-notice" class="hidden p-4 rounded-2xl bg-[#FBEFA6] border-2 border-[#F3D53B] text-[#241B14] font-medium"></div>
+
+    <!-- Hero -->
+    <section class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-3xl p-5 sm:p-7 lg:p-8 shadow-xs">
+      <div class="grid lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBEFA6] border border-[#F3D53B]">
+            <span class="w-2 h-2 rounded-full bg-[#D8381C]"></span>
+            <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#241B14]" id="home-eyebrow">
+              Warung Keluarga · Desa Sipoltong
+            </p>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-[2.5rem] font-extrabold leading-[1.15] tracking-tight text-[#241B14]">
+            Belanja Kebutuhan Harian &amp; Sarapan Hangat Lebih Praktis dari Rumah
+          </h1>
+
+          <p class="text-[#5C5142] text-base sm:text-lg leading-relaxed">
+            Cek ketersediaan barang dapur, ikan kering, bumbu, hingga sarapan pagi dari rumah. Kirim daftar pesanan lewat WhatsApp tanpa perlu membuat akun, lalu ambil dan bayar langsung di warung.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a
+              href="/warung"
+              class="min-h-[48px] px-6 py-3 rounded-xl bg-[#D8381C] text-white font-bold inline-flex items-center justify-center shadow-xs hover:opacity-95 transition"
+            >
+              Mulai Belanja Sekarang
+            </a>
+            <a
+              href="/pesan-acara"
+              class="min-h-[48px] px-5 py-3 rounded-xl border-2 border-[#0A66C2] bg-white text-[#0A5BB0] font-bold inline-flex items-center justify-center hover:bg-[#0A66C2]/10 transition"
+            >
+              Pesan untuk Acara
+            </a>
+          </div>
+
+          <!-- Poin Kepercayaan Singkat -->
+          <div class="pt-2 border-t border-dashed border-[#E3D9AE] grid grid-cols-3 gap-2 text-xs sm:text-sm">
+            <div>
+              <strong class="block text-[#241B14]">Tanpa Akun</strong>
+              <span class="text-[#5C5142]">Langsung via WA</span>
+            </div>
+            <div>
+              <strong class="block text-[#241B14]">Harga Transparan</strong>
+              <span class="text-[#5C5142]">Ons, kg, &amp; satuan</span>
+            </div>
+            <div>
+              <strong class="block text-[#241B14]">Ambil di Tempat</strong>
+              <span class="text-[#5C5142]">Bebas antre lama</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="lg:col-span-6 relative rounded-2xl overflow-hidden shadow-md border-2 border-[#E3D9AE] border-b-8 border-b-[#DE3E1E] bg-[#FBEFA6] group">
+          <img
+            id="home-house-img"
+            src="/assets/img/warung.jpg"
+            alt="Warung Dian Manullang di Desa Sipoltong"
+            class="w-full h-auto aspect-[16/10] object-cover transition duration-500 group-hover:scale-[1.02]"
+          />
+          <figcaption class="absolute inset-x-3 bottom-3 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E3D9AE] flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#241B14] shadow-sm">
+            <span>Warung Dian Manullang · <span id="home-caption-desa" class="text-[#0A5BB0]">Desa Sipoltong</span></span>
+            <span class="text-[11px] font-semibold text-[#5C5142] hidden sm:inline">Tepi jalan utama</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Kartu Navigasi Bagian -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" aria-label="Pilih bagian">
+      <a href="/sarapan" class="p-4 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#F3D53B] shadow-xs hover:border-[#0A66C2] grid gap-1.5">
+        <h2 class="font-extrabold text-lg">Sarapan &amp; Pecel</h2>
+        <p class="text-sm text-[#5C5142]">Mie kuah dan mie goreng setiap pagi. Pecel khusus hari Minggu.</p>
+        <span class="text-sm font-extrabold text-[#D8381C] pt-1">Lihat menu &rarr;</span>
+      </a>
+      <a href="/ikan-bumbu" class="p-4 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#DE3E1E] shadow-xs hover:border-[#0A66C2] grid gap-1.5">
+        <h2 class="font-extrabold text-lg">Ikan &amp; Bumbu</h2>
+        <p class="text-sm text-[#5C5142]">Ikan asin, teri, bawang, dan asam. Bisa beli per ons atau per kilo.</p>
+        <span class="text-sm font-extrabold text-[#D8381C] pt-1">Lihat harga &rarr;</span>
+      </a>
+      <a href="/warung" class="p-4 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#0A66C2] shadow-xs hover:border-[#0A66C2] grid gap-1.5">
+        <h2 class="font-extrabold text-lg">Warung</h2>
+        <p class="text-sm text-[#5C5142]">Mie instan, sembako, camilan, dan kebutuhan harian eceran.</p>
+        <span class="text-sm font-extrabold text-[#D8381C] pt-1">Belanja &rarr;</span>
+      </a>
+      <a href="/pesan-acara" class="p-4 rounded-2xl bg-[#FFFEF8] border-2 border-[#E3D9AE] border-t-8 border-t-[#17703F] shadow-xs hover:border-[#0A66C2] grid gap-1.5">
+        <h2 class="font-extrabold text-lg">Pesan Acara</h2>
+        <p class="text-sm text-[#5C5142]">Untuk arisan, syukuran, rapat, dan makan pekerja ladang.</p>
+        <span class="text-sm font-extrabold text-[#D8381C] pt-1">Buat pesanan &rarr;</span>
+      </a>
+    </section>
+
+    <!-- Produk Unggulan (Otomatis dari Pengelola) -->
+    <section id="featured-section" class="hidden grid gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold">Sering Dipesan Warga</h2>
+        <a href="/warung" class="text-sm font-bold text-[#0A5BB0] hover:underline">Lihat semua &rarr;</a>
+      </div>
+      <div id="featured-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Info Pecel Minggu -->
+    <section class="p-4 sm:p-5 rounded-2xl bg-[#FBEFA6] border-2 border-[#F3D53B] grid gap-1.5">
+      <h2 class="text-lg sm:text-xl font-extrabold">Pecel Minggu</h2>
+      <p class="text-[#241B14]">
+        Pecel dengan bumbu kacang, sayur, mie, dan sambal kacang. Hanya dijual pada hari Minggu dan sudah dikenal warga beberapa desa di sekitar kami.
+      </p>
+      <p id="home-pecel-status" class="font-extrabold text-[#0A5BB0] pt-1"></p>
+    </section>
+
+    <!-- Ajakan Pesan Acara -->
+    <section class="roof-pattern p-5 sm:p-6 rounded-2xl text-white grid gap-2.5">
+      <h2 class="text-xl sm:text-2xl font-extrabold">Ada acara keluarga atau pertemuan?</h2>
+      <p class="text-[#E6EEFB] max-w-2xl">
+        Kami menerima pesanan makanan untuk arisan, syukuran, rapat, dan kebutuhan makan pekerja ladang. Mohon memesan paling lambat <span id="home-lead-days">1</span> hari sebelumnya.
+      </p>
+      <div class="pt-1">
+        <a href="/pesan-acara" class="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#F3D53B] text-[#241B14] font-extrabold inline-flex items-center">
+          Pesan untuk acara
+        </a>
+      </div>
+    </section>
+
+    <!-- Segera Hadir (Teaser Samar - Bisa dimatikan di Pengelola) -->
+    <section id="teaser-section" class="p-5 rounded-2xl bg-[#FFFEF8] border-2 border-dashed border-[#E3D9AE] grid gap-2">
+      <span class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-[#0A66C2]/10 text-[#0A5BB0] text-xs font-extrabold uppercase tracking-wider">
+        Segera Hadir
+      </span>
+      <h2 class="text-lg font-extrabold">Layanan baru sedang kami siapkan</h2>
+      <p class="text-sm sm:text-base text-[#5C5142]">
+        Ke depannya kami merencanakan kemudahan <strong>antar ke lokasi sekitar</strong>, <strong>pesanan langganan rutin</strong>, serta beberapa kejutan kecil lainnya untuk memudahkan Bapak/Ibu berbelanja dari rumah.
+      </p>
+    </section>
+
+    <!-- Cara Memesan -->
+    <section class="grid gap-3">
+      <h2 class="text-xl font-extrabold">Cara memesan</h2>
+      <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <li class="p-4 rounded-xl bg-[#FFFEF8] border border-[#E3D9AE] flex gap-3">
+          <span class="w-8 h-8 rounded-full bg-[#0A66C2] text-white font-display flex items-center justify-center shrink-0">1</span>
+          <div><b class="block">Pilih barang</b><span class="text-sm text-[#5C5142]">Tekan Tambah, barang langsung masuk kantong belanja.</span></div>
+        </li>
+        <li class="p-4 rounded-xl bg-[#FFFEF8] border border-[#E3D9AE] flex gap-3">
+          <span class="w-8 h-8 rounded-full bg-[#0A66C2] text-white font-display flex items-center justify-center shrink-0">2</span>
+          <div><b class="block">Isi nama &amp; jam</b><span class="text-sm text-[#5C5142]">Buka kantong keranjang dan setujui ketentuan.</span></div>
+        </li>
+        <li class="p-4 rounded-xl bg-[#FFFEF8] border border-[#E3D9AE] flex gap-3">
+          <span class="w-8 h-8 rounded-full bg-[#0A66C2] text-white font-display flex items-center justify-center shrink-0">3</span>
+          <div><b class="block">Kirim WhatsApp</b><span class="text-sm text-[#5C5142]">Pesan terformat otomatis, tinggal tekan kirim.</span></div>
+        </li>
+        <li class="p-4 rounded-xl bg-[#FFFEF8] border border-[#E3D9AE] flex gap-3">
+          <span class="w-8 h-8 rounded-full bg-[#0A66C2] text-white font-display flex items-center justify-center shrink-0">4</span>
+          <div><b class="block">Ambil &amp; bayar</b><span class="text-sm text-[#5C5142]">Datang sesuai jadwal dan bayar langsung di warung.</span></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { formatRupiah, escapeHtml, getJakartaTime } from '../lib/utils.js';
+  import { getCart, saveCart, flyToPlasticBag } from '../lib/cart.js';
+
+  interface Produk {
+    id: string;
+    nama: string;
+    satuan: string;
+    harga: number;
+    foto_url?: string;
+    url?: string;
+    tersedia: boolean;
+    unggulan?: boolean;
+    hanya_minggu?: boolean;
+  }
+
+  interface KatalogData {
+    pengaturan?: Record<string, any>;
+    produk?: Produk[];
+  }
+
+  const LOCAL_WARUNG_IMG = '/assets/img/warung.jpg';
+  const DEFAULT_HOUSE_SVG =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#FBEFA6"/><polygon points="140,220 400,70 660,220" fill="#DE3E1E"/><rect x="180" y="220" width="440" height="190" fill="#FFFEF8" stroke="#241B14" stroke-width="6"/><rect x="350" y="290" width="100" height="120" fill="#0A66C2"/><text x="400" y="265" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#241B14">WARUNG DIAN MANULLANG</text></svg>`
+    );
+
+  const houseImg = document.getElementById('home-house-img') as HTMLImageElement | null;
+  if (houseImg) {
+    houseImg.src = LOCAL_WARUNG_IMG;
+    houseImg.onerror = () => {
+      if (!houseImg.src.endsWith(LOCAL_WARUNG_IMG)) {
+        houseImg.src = LOCAL_WARUNG_IMG;
+      } else {
+        houseImg.onerror = null;
+        houseImg.src = DEFAULT_HOUSE_SVG;
+      }
+    };
+  }
+
+  const pecelEl = document.getElementById('home-pecel-status');
+  if (pecelEl) {
+    pecelEl.textContent = getJakartaTime().isSunday
+      ? 'Hari ini hari Minggu, pecel tersedia dan bisa dipesan!'
+      : 'Hari ini belum hari Minggu. Silakan memesan pada hari Minggu.';
+  }
+
+  function getPhotoUrl(p?: Partial<Produk>): string {
+    return String(p?.foto_url || p?.url || '').trim();
+  }
+
+  function renderVisualHtml(photoUrl: string, nama: string): string {
+    const initial = escapeHtml((nama || '?').charAt(0).toUpperCase());
+    if (!photoUrl) {
+      return `<span>${initial}</span>`;
+    }
+    return `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(nama)}" loading="lazy" class="w-full h-full object-cover" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${initial}'}))" />`;
+  }
+
+  function renderFeatured(produkList: Produk[]) {
+    const featured = produkList.filter((p) => p.unggulan);
+    const sec = document.getElementById('featured-section');
+    const grid = document.getElementById('featured-grid');
+    if (!sec || !grid || featured.length === 0) return;
+
+    sec.classList.remove('hidden');
+    const cart = getCart();
+    const isSun = getJakartaTime().isSunday;
+
+    grid.innerHTML = featured.map((p) => {
+      const qty = cart[p.id]?.qty || 0;
+      const blocked = p.hanya_minggu && !isSun;
+      const photoUrl = getPhotoUrl(p);
+      let actionHtml = '';
+      if (!p.tersedia) {
+        actionHtml = `<span class="block text-center py-2 px-3 rounded-lg bg-stone-200 text-stone-600 font-bold text-sm">Habis</span>`;
+      } else if (blocked) {
+        actionHtml = `<span class="block text-center py-2 px-3 rounded-lg bg-[#FBEFA6] text-[#5C5142] font-bold text-xs">Hanya Minggu</span>`;
+      } else if (qty === 0) {
+        actionHtml = `<button type="button" data-add="${p.id}" class="w-full min-h-[42px] rounded-xl bg-[#D8381C] text-white font-bold text-sm">Tambah</button>`;
+      } else {
+        actionHtml = `
+          <div class="flex items-center justify-between border-2 border-[#D8381C] rounded-full overflow-hidden">
+            <button type="button" data-dec="${p.id}" class="w-10 h-10 bg-[#D8381C] text-white font-bold text-lg">&minus;</button>
+            <span class="font-extrabold text-sm">${qty}</span>
+            <button type="button" data-inc="${p.id}" class="w-10 h-10 bg-[#D8381C] text-white font-bold text-lg">+</button>
+          </div>`;
+      }
+
+      return `
+        <article class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl overflow-hidden flex flex-col shadow-xs">
+          <div class="product-visual aspect-[4/3] bg-[#FBEFA6] flex items-center justify-center font-display text-3xl text-[#5C5142] overflow-hidden">
+            ${renderVisualHtml(photoUrl, p.nama)}
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base leading-snug">${escapeHtml(p.nama)}</h3>
+              <p class="font-extrabold text-base mt-0.5">${formatRupiah(p.harga)} <span class="text-xs font-normal text-[#5C5142]">/ ${escapeHtml(p.satuan)}</span></p>
+            </div>
+            <div>${actionHtml}</div>
+          </div>
+        </article>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-add], [data-inc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-add') || btn.getAttribute('data-inc');
+        if (!id) return;
+        const item = produkList.find((x) => String(x.id) === String(id));
+        if (!item) return;
+
+        const currentCart = getCart();
+        const curQty = currentCart[id]?.qty || 0;
+        const itemWithPhoto = { ...item, foto_url: getPhotoUrl(item) };
+        currentCart[id] = {
+          id: item.id,
+          nama: item.nama,
+          satuan: item.satuan,
+          harga: item.harga,
+          foto_url: itemWithPhoto.foto_url,
+          qty: curQty + 1,
+        };
+        saveCart(currentCart, itemWithPhoto);
+        const imgEl = btn.closest('article')?.querySelector('img') || btn;
+        flyToPlasticBag(imgEl, itemWithPhoto);
+        renderFeatured(produkList);
+      });
+    });
+
+    grid.querySelectorAll('[data-dec]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-dec');
+        if (!id) return;
+        const currentCart = getCart();
+        const curQty = currentCart[id]?.qty || 0;
+        if (curQty <= 1) delete currentCart[id];
+        else currentCart[id].qty = curQty - 1;
+        saveCart(currentCart);
+        renderFeatured(produkList);
+      });
+    });
+  }
+
+  function applyHomeData(data: KatalogData) {
+    const pengaturan = data.pengaturan || {};
+    const produk = data.produk || [];
+
+    const pengumuman = pengaturan.pengumuman || pengaturan.info;
+    if (pengumuman) {
+      const notice = document.getElementById('home-notice');
+      if (notice) {
+        notice.classList.remove('hidden');
+        notice.innerHTML = `<strong>Pengumuman:</strong> ${escapeHtml(pengumuman)}`;
+      }
+    }
+    if (pengaturan.desa) {
+      const eb = document.getElementById('home-eyebrow');
+      const cap = document.getElementById('home-caption-desa');
+      if (eb) eb.textContent = `Warung Keluarga · ${pengaturan.desa}`;
+      if (cap) cap.textContent = pengaturan.desa;
+    }
+    if (pengaturan.foto_rumah && houseImg) {
+      houseImg.src = String(pengaturan.foto_rumah).trim();
+    }
+    const leadDays = pengaturan.batas_hari_acara ?? pengaturan.lead;
+    if (leadDays != null) {
+      const ld = document.getElementById('home-lead-days');
+      if (ld) ld.textContent = String(leadDays);
+    }
+    if (pengaturan.tampil_segera_hadir === false || pengaturan.tampil_teaser === false) {
+      document.getElementById('teaser-section')?.classList.add('hidden');
+    }
+    renderFeatured(produk);
+  }
+
+  window.addEventListener('wdm:katalog-loaded', (e) => {
+    applyHomeData((e as CustomEvent<KatalogData>).detail);
+  });
+
+  const cachedKatalog = (window as unknown as { __WDM_KATALOG__?: KatalogData }).__WDM_KATALOG__;
+  if (cachedKatalog) applyHomeData(cachedKatalog);
+</script>

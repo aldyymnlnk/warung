@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Alfa Slab One', Rockwell, Georgia, serif;
+    --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
+
+    --bg: #FBF6DF;
+    --surface: #FFFEF8;
+    --fg: #241B14;
+    --muted: #5C5142;
+    --border: #E3D9AE;
+    --roof: #0A66C2;
+    --trim: #DE3E1E;
+    --wall: #F3D53B;
+    --wall-soft: #FBEFA6;
+    --on-wall: #241B14;
+    --btn: #D8381C;
+    --btn-fg: #FFFFFF;
+    --link: #0A5BB0;
+    --wa: #25D366;
+    --wa-dark: #17703F;
+    --out: #85776A;
+    --shadow: 0 2px 6px rgba(36, 27, 20, .08), 0 10px 24px rgba(36, 27, 20, .08);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--fg);
+    background-color: var(--bg);
+    overflow-x: hidden;
+    min-width: 320px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.roof-pattern {
+  background-color: var(--roof);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0 5px,
+    rgba(0, 0, 0, 0.06) 5px 10px
+  );
+}
+
+/* Animasi item terbang ke kantong plastik hitam */
+.flying-clone {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, width 0.65s ease, height 0.65s ease;
+}
+
+@keyframes bagBounce {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.16) rotate(-6deg); }
+  70% { transform: scale(0.95) rotate(4deg); }
+}
+
+.bag-bounce {
+  animation: bagBounce 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .flying-clone, .bag-bounce {
+    transition: none !important;
+    animation: none !important;
+  }
+}

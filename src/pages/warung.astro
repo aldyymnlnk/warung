@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Warung Kelontong · Warung Dian Manullang">
+  <div class="space-y-5">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Warung Eceran</h1>
+      <p class="text-[#5C5142] mt-1">
+        Kebutuhan harian rumah tangga. Boleh membeli satuan atau eceran.
+      </p>
+    </div>
+
+    <div>
+      <label for="warung-search" class="sr-only">Cari barang di warung</label>
+      <input
+        id="warung-search"
+        type="search"
+        placeholder="Cari barang, misalnya Indomie, garam, gula..."
+        class="w-full px-4 py-3 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8] text-base focus:outline-none focus:border-[#0A66C2]"
+      />
+    </div>
+
+    <div id="warung-chips" class="flex gap-2 overflow-x-auto pb-1"></div>
+    <div id="warung-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+      <p class="text-sm text-[#5C5142] col-span-full">Memuat barang warung...</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { formatRupiah, escapeHtml } from '../lib/utils.js';
+  import { getCart, saveCart, flyToPlasticBag } from '../lib/cart.js';
+
+  interface Kategori {
+    id: string;
+    nama: string;
+    halaman: string;
+  }
+
+  interface Produk {
+    id: string;
+    kategori_id: string;
+    nama: string;
+    deskripsi?: string;
+    satuan: string;
+    harga: number;
+    foto_url?: string;
+    url?: string;
+    tersedia: boolean;
+  }
+
+  interface KatalogData {
+    kategori?: Kategori[];
+    produk?: Produk[];
+  }
+
+  let selectedCat = 'Semua';
+  let searchQuery = '';
+
+  function getCachedKatalog(): KatalogData | undefined {
+    return (window as unknown as { __WDM_KATALOG__?: KatalogData }).__WDM_KATALOG__;
+  }
+
+  function getPhotoUrl(p?: Partial<Produk>): string {
+    return String(p?.foto_url || p?.url || '').trim();
+  }
+
+  function renderVisualHtml(photoUrl: string, nama: string): string {
+    const initial = escapeHtml((nama || '?').charAt(0).toUpperCase());
+    if (!photoUrl) {
+      return `<span class="font-display text-3xl text-[#241B14]/45">${initial}</span>`;
+    }
+    return `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(nama)}" class="w-full h-full object-cover" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-display text-3xl text-[#241B14]/45',textContent:'${initial}'}))" />`;
+  }
+
+  function renderWarung(data: KatalogData) {
+    const chipsEl = document.getElementById('warung-chips');
+    const gridEl = document.getElementById('warung-grid');
+    if (!chipsEl || !gridEl) return;
+
+    const kats = (data.kategori || []).filter((k) => k.halaman === 'warung');
+    const katIds = kats.map((k) => String(k.id));
+    const allProds = (data.produk || []).filter((p) => katIds.includes(String(p.kategori_id)));
+
+    chipsEl.innerHTML = ['Semua', ...kats.map((k) => k.nama)].map((nama) => {
+      const active = selectedCat === nama;
+      return `
+        <button
+          type="button"
+          data-cat="${escapeHtml(nama)}"
+          class="px-4 py-2 rounded-full border-2 text-sm font-bold whitespace-nowrap transition ${
+            active ? 'bg-[#0A66C2] text-white border-[#0A66C2]' : 'bg-[#FFFEF8] border-[#E3D9AE] text-[#241B14]'
+          }"
+        >
+          ${escapeHtml(nama)}
+        </button>
+      `;
+    }).join('');
+
+    chipsEl.querySelectorAll('button').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedCat = b.getAttribute('data-cat') || 'Semua';
+        renderWarung(data);
+      });
+    });
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = allProds.filter((p) => {
+      const k = kats.find((x) => String(x.id) === String(p.kategori_id));
+      const matchCat = selectedCat === 'Semua' || (k && k.nama === selectedCat);
+      const matchQuery = !q || p.nama.toLowerCase().includes(q) || (p.deskripsi || '').toLowerCase().includes(q);
+      return matchCat && matchQuery;
+    });
+
+    if (filtered.length === 0) {
+      gridEl.innerHTML = `<div class="col-span-full p-6 rounded-2xl border-2 border-dashed border-[#E3D9AE] text-center text-[#5C5142]">Mohon maaf, barang yang Bapak/Ibu cari belum ditemukan.</div>`;
+      return;
+    }
+
+    const cart = getCart();
+
+    gridEl.innerHTML = filtered.map((p) => {
+      const qty = cart[p.id]?.qty || 0;
+      const photoUrl = getPhotoUrl(p);
+      return `
+        <article class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl overflow-hidden flex flex-col justify-between shadow-xs">
+          <div>
+            <div class="aspect-4/3 bg-[#FBEFA6] flex items-center justify-center overflow-hidden">
+              ${renderVisualHtml(photoUrl, p.nama)}
+            </div>
+            <div class="p-3">
+              <h3 class="font-bold text-sm sm:text-base leading-snug">${escapeHtml(p.nama)}</h3>
+              ${p.deskripsi ? `<p class="text-xs text-[#5C5142] mt-0.5 line-clamp-2">${escapeHtml(p.deskripsi)}</p>` : ''}
+              <p class="font-extrabold text-base mt-1">${formatRupiah(p.harga)} <span class="text-xs font-normal text-[#5C5142]">/ ${escapeHtml(p.satuan)}</span></p>
+            </div>
+          </div>
+
+          <div class="p-3 pt-0">
+            ${!p.tersedia
+              ? `<span class="block text-center py-2 px-3 rounded-xl bg-[#85776A]/15 text-[#85776A] text-xs font-bold">Habis</span>`
+              : qty === 0
+                ? `<button type="button" data-act="inc" data-id="${p.id}" class="w-full py-2.5 px-3 rounded-xl bg-[#D8381C] text-white text-sm font-bold">Tambah</button>`
+                : `<div class="flex items-center justify-between border-2 border-[#D8381C] rounded-full overflow-hidden">
+                    <button type="button" data-act="dec" data-id="${p.id}" class="w-10 h-10 bg-[#D8381C] text-white font-bold text-lg">&minus;</button>
+                    <span class="font-extrabold text-sm">${qty}</span>
+                    <button type="button" data-act="inc" data-id="${p.id}" class="w-10 h-10 bg-[#D8381C] text-white font-bold text-lg">+</button>
+                  </div>`
+            }
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    gridEl.querySelectorAll('[data-act]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.getAttribute('data-id');
+        const act = b.getAttribute('data-act');
+        if (!id || !act) return;
+
+        const item = allProds.find((x) => String(x.id) === String(id));
+        if (!item) return;
+
+        const currentCart = getCart();
+        const curQty = currentCart[id]?.qty || 0;
+        if (act === 'inc') {
+          const itemWithPhoto = { ...item, foto_url: getPhotoUrl(item) };
+          currentCart[id] = {
+            id: item.id,
+            nama: item.nama,
+            satuan: item.satuan,
+            harga: item.harga,
+            foto_url: itemWithPhoto.foto_url,
+            qty: curQty + 1,
+          };
+          saveCart(currentCart, itemWithPhoto);
+          const imgEl = b.closest('article')?.querySelector('img') || b;
+          flyToPlasticBag(imgEl, itemWithPhoto);
+        } else {
+          if (curQty <= 1) delete currentCart[id];
+          else currentCart[id].qty = curQty - 1;
+          saveCart(currentCart);
+        }
+        renderWarung(data);
+      });
+    });
+  }
+
+  document.getElementById('warung-search')?.addEventListener('input', (e) => {
+    const target = e.target as HTMLInputElement | null;
+    searchQuery = target?.value || '';
+    const cached = getCachedKatalog();
+    if (cached) renderWarung(cached);
+  });
+
+  window.addEventListener('wdm:katalog-loaded', (e) => {
+    renderWarung((e as CustomEvent<KatalogData>).detail);
+  });
+
+  const initialKatalog = getCachedKatalog();
+  if (initialKatalog) renderWarung(initialKatalog);
+</script>

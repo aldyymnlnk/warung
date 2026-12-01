@@ -1,0 +1,155 @@
+---
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const mainLinks = [
+  { href: '/', label: 'Beranda' },
+  { href: '/sarapan', label: 'Sarapan & Pecel' },
+  { href: '/ikan-bumbu', label: 'Ikan & Bumbu' },
+  { href: '/warung', label: 'Warung' },
+  { href: '/pesan-acara', label: 'Pesan Acara' },
+  { href: '/tentang', label: 'Tentang' },
+  { href: '/kontak', label: 'Kontak' },
+  { href: '/cara-pakai', label: 'Cara Pakai' },
+];
+---
+
+<header class="w-full max-w-[1060px] mx-auto mt-3 px-3 sm:px-4">
+  <div class="rounded-2xl overflow-hidden shadow-md border border-[#E3D9AE]">
+    <!-- Atap Biru -->
+    <div class="roof-pattern px-4 py-3 flex items-center justify-between gap-3 text-white">
+      <a href="/" class="min-w-0 flex flex-col">
+        <span class="font-display text-lg sm:text-2xl leading-tight tracking-wide truncate" id="hdr-warung-name">
+          Warung Dian Manullang
+        </span>
+        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#FBEFA6]" id="hdr-warung-desa">
+          Desa Sipoltong
+        </span>
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Tombol Keranjang Header -->
+        <a
+          href="/keranjang"
+          aria-label="Keranjang Belanja"
+          class={`relative w-11 h-11 rounded-full border-2 border-white/75 flex items-center justify-center transition ${
+            currentPath === '/keranjang' ? 'bg-white/25' : 'hover:bg-white/15'
+          }`}
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 7h12l1 13H5L6 7z" />
+            <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span
+            id="hdr-cart-badge"
+            class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#DE3E1E] text-white text-xs font-extrabold flex items-center justify-center border-2 border-[#0A66C2]"
+          >
+            0
+          </span>
+        </a>
+
+        <!-- Tombol Hamburger Mobile -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Buka menu navigasi"
+          class="lg:hidden w-11 h-11 rounded-xl bg-white/15 border-2 border-white/60 flex items-center justify-center hover:bg-white/25"
+        >
+          <svg id="icon-hamburger" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+          <svg id="icon-close" class="hidden w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="6" y1="18" x2="18" y2="6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- List Merah -->
+    <div class="h-2 bg-[#DE3E1E]"></div>
+
+    <!-- Dinding Kuning: Navbar Desktop + Status Buka/Tutup -->
+    <div class="bg-[#F3D53B] text-[#241B14] px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <!-- Desktop Menu 1 Baris -->
+      <nav aria-label="Menu Utama" class="hidden lg:flex items-center gap-1 flex-wrap">
+        {mainLinks.map((link) => {
+          const isActive = currentPath === link.href;
+          return (
+            <a
+              href={link.href}
+              aria-current={isActive ? 'page' : undefined}
+              class={`px-3 py-2 rounded-full text-sm font-extrabold whitespace-nowrap transition ${
+                isActive
+                  ? 'bg-[#0A66C2] text-white shadow-xs'
+                  : 'text-[#241B14] hover:bg-black/10'
+              }`}
+            >
+              {link.label}
+            </a>
+          );
+        })}
+      </nav>
+
+      <!-- Status Buka / Tutup -->
+      <div
+        id="warung-status-pill"
+        role="status"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/75 text-xs sm:text-sm font-extrabold whitespace-nowrap ml-auto lg:ml-0"
+      >
+        <span id="warung-status-dot" class="w-2.5 h-2.5 rounded-full bg-[#85776A]"></span>
+        <span id="warung-status-text">Memeriksa jam buka...</span>
+      </div>
+    </div>
+
+    <!-- Mobile Hamburger Drawer -->
+    <nav
+      id="mobile-nav-drawer"
+      aria-label="Menu Mobile"
+      class="hidden lg:hidden bg-[#FFFEF8] border-t-2 border-[#E3D9AE] p-3 grid grid-cols-1 gap-1.5"
+    >
+      {mainLinks.map((link) => {
+        const isActive = currentPath === link.href;
+        return (
+          <a
+            href={link.href}
+            aria-current={isActive ? 'page' : undefined}
+            class={`min-h-[46px] px-4 py-2.5 rounded-xl font-bold text-base flex items-center justify-between ${
+              isActive
+                ? 'bg-[#0A66C2] text-white'
+                : 'text-[#241B14] hover:bg-[#FBEFA6]'
+            }`}
+          >
+            <span>{link.label}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        );
+      })}
+      <a
+        href="/keranjang"
+        class="min-h-[46px] mt-1 px-4 py-2.5 rounded-xl font-extrabold text-base bg-[#F3D53B] text-[#241B14] flex items-center justify-between"
+      >
+        <span>Keranjang Belanja</span>
+        <span id="drawer-cart-count" class="px-2.5 py-0.5 rounded-full bg-[#DE3E1E] text-white text-xs">0</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const iconOpen = document.getElementById('icon-hamburger');
+  const iconClose = document.getElementById('icon-close');
+
+  menuBtn?.addEventListener('click', () => {
+    const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+    menuBtn.setAttribute('aria-expanded', String(!expanded));
+    drawer?.classList.toggle('hidden');
+    iconOpen?.classList.toggle('hidden');
+    iconClose?.classList.toggle('hidden');
+  });
+</script>
