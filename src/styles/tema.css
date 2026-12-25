@@ -1,0 +1,109 @@
+/* src/styles/tema.css
+   Hiasan tema (Natal, Tahun Baru, Idul Fitri). Warna diatur di tema-warna.css (dibuat otomatis).
+   Tema hanya aktif jika <html> punya atribut data-tema. Tanpa atribut = tampilan Standar. */
+
+/* ---------- Ucapan di atas halaman ---------- */
+#tema-ucapan {
+  display: none;
+  background: var(--tema-ucapan-bg, #14532d);
+  color: var(--tema-ucapan-fg, #fff);
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  padding: 0.45rem 0.75rem;
+}
+#tema-ucapan [data-u] { display: none; }
+html[data-tema="natal"] #tema-ucapan,
+html[data-tema="tahun_baru"] #tema-ucapan,
+html[data-tema="idul_fitri"] #tema-ucapan { display: block; }
+html[data-tema="natal"] #tema-ucapan [data-u="natal"],
+html[data-tema="tahun_baru"] #tema-ucapan [data-u="tahun_baru"],
+html[data-tema="idul_fitri"] #tema-ucapan [data-u="idul_fitri"] { display: inline; }
+
+/* ---------- Untaian lampu di bawah atap header ---------- */
+html[data-tema] header .roof-pattern { position: relative; }
+html[data-tema] header .roof-pattern::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 80px 10px;
+  animation: tema-kedip 2.4s ease-in-out infinite alternate;
+}
+html[data-tema="natal"] header .roof-pattern::after {
+  background-image:
+    radial-gradient(circle at 10px 5px, #ef4444 0 3px, transparent 3.5px),
+    radial-gradient(circle at 30px 5px, #facc15 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50px 5px, #4ade80 0 3px, transparent 3.5px),
+    radial-gradient(circle at 70px 5px, #60a5fa 0 3px, transparent 3.5px);
+}
+html[data-tema="tahun_baru"] header .roof-pattern::after {
+  background-image:
+    radial-gradient(circle at 10px 5px, #fcd34d 0 3px, transparent 3.5px),
+    radial-gradient(circle at 30px 5px, #e5e7eb 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50px 5px, #fbbf24 0 3px, transparent 3.5px),
+    radial-gradient(circle at 70px 5px, #93c5fd 0 3px, transparent 3.5px);
+}
+html[data-tema="idul_fitri"] header .roof-pattern::after {
+  background-image:
+    radial-gradient(circle at 10px 5px, #fde68a 0 3px, transparent 3.5px),
+    radial-gradient(circle at 30px 5px, #ffffff 0 2.5px, transparent 3px),
+    radial-gradient(circle at 50px 5px, #fbbf24 0 3px, transparent 3.5px),
+    radial-gradient(circle at 70px 5px, #bbf7d0 0 2.5px, transparent 3px);
+}
+@keyframes tema-kedip { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* ---------- Hiasan bergerak (salju, konfeti, bintang) ---------- */
+#tema-hiasan {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 30;
+}
+.tema-partikel {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--u);
+  height: var(--u);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: tema-jatuh var(--d) linear var(--w) infinite;
+}
+html[data-tema="natal"] .tema-partikel {
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(90, 120, 160, 0.35), 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+html[data-tema="tahun_baru"] .tema-partikel {
+  height: calc(var(--u) * 1.7);
+  background: var(--warna);
+  border-radius: 1px;
+}
+html[data-tema="idul_fitri"] .tema-partikel {
+  top: var(--y);
+  background: #f2c94c;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation-name: tema-bintang;
+  animation-timing-function: ease-in-out;
+}
+@keyframes tema-jatuh {
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  100% { transform: translate3d(var(--g), 104vh, 0) rotate(var(--r)); opacity: 0.95; }
+}
+@keyframes tema-bintang {
+  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tema-hiasan { display: none; }
+  html[data-tema] header .roof-pattern::after { animation: none; }
+}

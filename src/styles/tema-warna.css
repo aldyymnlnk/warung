@@ -1,0 +1,95 @@
+/* DIBUAT OTOMATIS oleh scripts/buat-tema.mjs. Jangan diubah tangan; ubah skripnya lalu jalankan ulang. */
+
+/* ===== natal ===== */
+html[data-tema="natal"]{--roof:#166534;--trim:#C62828;--wall:#F4DE9A;--wall-soft:#FBEFC9;--bg:#FFF7EA;--btn:#B91C1C;--link:#166534;--tema-ucapan-bg:#14532D;--tema-ucapan-fg:#FFF8E1}
+html[data-tema="natal"] [class~="accent-[#0A66C2]" i]{accent-color:#166534}
+html[data-tema="natal"] [class~="accent-[#D8381C]" i]{accent-color:#B91C1C}
+html[data-tema="natal"] [class~="bg-[#0A66C2]" i]{background-color:#166534}
+html[data-tema="natal"] [class~="bg-[#0A66C2]/10" i]{background-color:color-mix(in srgb, #166534 10%, transparent)}
+html[data-tema="natal"] [class~="bg-[#0A66C2]/15" i]{background-color:color-mix(in srgb, #166534 15%, transparent)}
+html[data-tema="natal"] [class~="bg-[#D8381C]" i]{background-color:#B91C1C}
+html[data-tema="natal"] [class~="bg-[#DE3E1E]" i]{background-color:#C62828}
+html[data-tema="natal"] [class~="bg-[#F3D53B]" i]{background-color:#F4DE9A}
+html[data-tema="natal"] [class~="bg-[#FBEFA6]" i]{background-color:#FBEFC9}
+html[data-tema="natal"] [class~="bg-[#FBF6DF]" i]{background-color:#FFF7EA}
+html[data-tema="natal"] [class~="border-[#0A66C2]" i]{border-color:#166534}
+html[data-tema="natal"] [class~="border-[#D8381C]" i]{border-color:#B91C1C}
+html[data-tema="natal"] [class~="border-[#DE3E1E]" i]{border-color:#C62828}
+html[data-tema="natal"] [class~="border-[#F3D53B]" i]{border-color:#F4DE9A}
+html[data-tema="natal"] [class~="border-[#F3D53B]/40" i]{border-color:color-mix(in srgb, #F4DE9A 40%, transparent)}
+html[data-tema="natal"] [class~="border-b-[#DE3E1E]" i]{border-bottom-color:#C62828}
+html[data-tema="natal"] [class~="border-t-[#0A66C2]" i]{border-top-color:#166534}
+html[data-tema="natal"] [class~="border-t-[#DE3E1E]" i]{border-top-color:#C62828}
+html[data-tema="natal"] [class~="border-t-[#F3D53B]" i]{border-top-color:#F4DE9A}
+html[data-tema="natal"] [class~="file:bg-[#0A66C2]" i]::file-selector-button{background-color:#166534}
+html[data-tema="natal"] [class~="focus:border-[#0A66C2]" i]:focus{border-color:#166534}
+html[data-tema="natal"] [class~="hover:bg-[#08529C]" i]:hover{background-color:#14532D}
+html[data-tema="natal"] [class~="hover:bg-[#0A66C2]/10" i]:hover{background-color:color-mix(in srgb, #166534 10%, transparent)}
+html[data-tema="natal"] [class~="hover:bg-[#FBEFA6]" i]:hover{background-color:#FBEFC9}
+html[data-tema="natal"] [class~="hover:border-[#0A66C2]" i]:hover{border-color:#166534}
+html[data-tema="natal"] [class~="text-[#0A5BB0]" i]{color:#166534}
+html[data-tema="natal"] [class~="text-[#0A66C2]" i]{color:#166534}
+html[data-tema="natal"] [class~="text-[#D8381C]" i]{color:#B91C1C}
+html[data-tema="natal"] [class~="text-[#F3D53B]" i]{color:#F4DE9A}
+html[data-tema="natal"] [class~="text-[#FBEFA6]" i]{color:#FBEFC9}
+html[data-tema="natal"] [class~="text-[#FBF6DF]" i]{color:#FFF7EA}
+
+/* ===== tahun_baru ===== */
+html[data-tema="tahun_baru"]{--roof:#14285E;--wall:#F5C84B;--wall-soft:#FBE9A8;--bg:#F7F4EA;--link:#1E3A8A;--tema-ucapan-bg:#0B1B45;--tema-ucapan-fg:#FFE08A}
+html[data-tema="tahun_baru"] [class~="accent-[#0A66C2]" i]{accent-color:#14285E}
+html[data-tema="tahun_baru"] [class~="bg-[#0A66C2]" i]{background-color:#14285E}
+html[data-tema="tahun_baru"] [class~="bg-[#0A66C2]/10" i]{background-color:color-mix(in srgb, #14285E 10%, transparent)}
+html[data-tema="tahun_baru"] [class~="bg-[#0A66C2]/15" i]{background-color:color-mix(in srgb, #14285E 15%, transparent)}
+html[data-tema="tahun_baru"] [class~="bg-[#F3D53B]" i]{background-color:#F5C84B}
+html[data-tema="tahun_baru"] [class~="bg-[#FBEFA6]" i]{background-color:#FBE9A8}
+html[data-tema="tahun_baru"] [class~="bg-[#FBF6DF]" i]{background-color:#F7F4EA}
+html[data-tema="tahun_baru"] [class~="border-[#0A66C2]" i]{border-color:#14285E}
+html[data-tema="tahun_baru"] [class~="border-[#F3D53B]" i]{border-color:#F5C84B}
+html[data-tema="tahun_baru"] [class~="border-[#F3D53B]/40" i]{border-color:color-mix(in srgb, #F5C84B 40%, transparent)}
+html[data-tema="tahun_baru"] [class~="border-t-[#0A66C2]" i]{border-top-color:#14285E}
+html[data-tema="tahun_baru"] [class~="border-t-[#F3D53B]" i]{border-top-color:#F5C84B}
+html[data-tema="tahun_baru"] [class~="file:bg-[#0A66C2]" i]::file-selector-button{background-color:#14285E}
+html[data-tema="tahun_baru"] [class~="focus:border-[#0A66C2]" i]:focus{border-color:#14285E}
+html[data-tema="tahun_baru"] [class~="hover:bg-[#08529C]" i]:hover{background-color:#0B1B45}
+html[data-tema="tahun_baru"] [class~="hover:bg-[#0A66C2]/10" i]:hover{background-color:color-mix(in srgb, #14285E 10%, transparent)}
+html[data-tema="tahun_baru"] [class~="hover:bg-[#FBEFA6]" i]:hover{background-color:#FBE9A8}
+html[data-tema="tahun_baru"] [class~="hover:border-[#0A66C2]" i]:hover{border-color:#14285E}
+html[data-tema="tahun_baru"] [class~="text-[#0A5BB0]" i]{color:#1E3A8A}
+html[data-tema="tahun_baru"] [class~="text-[#0A66C2]" i]{color:#14285E}
+html[data-tema="tahun_baru"] [class~="text-[#F3D53B]" i]{color:#F5C84B}
+html[data-tema="tahun_baru"] [class~="text-[#FBEFA6]" i]{color:#FBE9A8}
+html[data-tema="tahun_baru"] [class~="text-[#FBF6DF]" i]{color:#F7F4EA}
+
+/* ===== idul_fitri ===== */
+html[data-tema="idul_fitri"]{--roof:#0F6B4B;--trim:#A16207;--wall:#F2E3AE;--wall-soft:#F9F0CF;--bg:#FBF8EA;--btn:#A16207;--link:#0F6B4B;--tema-ucapan-bg:#0B5239;--tema-ucapan-fg:#FDE9A6}
+html[data-tema="idul_fitri"] [class~="accent-[#0A66C2]" i]{accent-color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="accent-[#D8381C]" i]{accent-color:#A16207}
+html[data-tema="idul_fitri"] [class~="bg-[#0A66C2]" i]{background-color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="bg-[#0A66C2]/10" i]{background-color:color-mix(in srgb, #0F6B4B 10%, transparent)}
+html[data-tema="idul_fitri"] [class~="bg-[#0A66C2]/15" i]{background-color:color-mix(in srgb, #0F6B4B 15%, transparent)}
+html[data-tema="idul_fitri"] [class~="bg-[#D8381C]" i]{background-color:#A16207}
+html[data-tema="idul_fitri"] [class~="bg-[#DE3E1E]" i]{background-color:#A16207}
+html[data-tema="idul_fitri"] [class~="bg-[#F3D53B]" i]{background-color:#F2E3AE}
+html[data-tema="idul_fitri"] [class~="bg-[#FBEFA6]" i]{background-color:#F9F0CF}
+html[data-tema="idul_fitri"] [class~="bg-[#FBF6DF]" i]{background-color:#FBF8EA}
+html[data-tema="idul_fitri"] [class~="border-[#0A66C2]" i]{border-color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="border-[#D8381C]" i]{border-color:#A16207}
+html[data-tema="idul_fitri"] [class~="border-[#DE3E1E]" i]{border-color:#A16207}
+html[data-tema="idul_fitri"] [class~="border-[#F3D53B]" i]{border-color:#F2E3AE}
+html[data-tema="idul_fitri"] [class~="border-[#F3D53B]/40" i]{border-color:color-mix(in srgb, #F2E3AE 40%, transparent)}
+html[data-tema="idul_fitri"] [class~="border-b-[#DE3E1E]" i]{border-bottom-color:#A16207}
+html[data-tema="idul_fitri"] [class~="border-t-[#0A66C2]" i]{border-top-color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="border-t-[#DE3E1E]" i]{border-top-color:#A16207}
+html[data-tema="idul_fitri"] [class~="border-t-[#F3D53B]" i]{border-top-color:#F2E3AE}
+html[data-tema="idul_fitri"] [class~="file:bg-[#0A66C2]" i]::file-selector-button{background-color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="focus:border-[#0A66C2]" i]:focus{border-color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="hover:bg-[#08529C]" i]:hover{background-color:#0B5239}
+html[data-tema="idul_fitri"] [class~="hover:bg-[#0A66C2]/10" i]:hover{background-color:color-mix(in srgb, #0F6B4B 10%, transparent)}
+html[data-tema="idul_fitri"] [class~="hover:bg-[#FBEFA6]" i]:hover{background-color:#F9F0CF}
+html[data-tema="idul_fitri"] [class~="hover:border-[#0A66C2]" i]:hover{border-color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="text-[#0A5BB0]" i]{color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="text-[#0A66C2]" i]{color:#0F6B4B}
+html[data-tema="idul_fitri"] [class~="text-[#D8381C]" i]{color:#A16207}
+html[data-tema="idul_fitri"] [class~="text-[#F3D53B]" i]{color:#F2E3AE}
+html[data-tema="idul_fitri"] [class~="text-[#FBEFA6]" i]{color:#F9F0CF}
+html[data-tema="idul_fitri"] [class~="text-[#FBF6DF]" i]{color:#FBF8EA}

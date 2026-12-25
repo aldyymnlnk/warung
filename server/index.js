@@ -391,6 +391,13 @@ app.put('/api/admin/pengaturan', requireAdmin, async (req, res) => {
     if (Number(gabung.tutup ?? 21) <= Number(gabung.buka ?? 6)) {
       return res.status(400).json({ error: 'Jam tutup harus lebih besar dari jam buka.' });
     }
+    if (
+      ('tema' in perubahan || 'tema_sampai' in perubahan) &&
+      gabung.tema && gabung.tema !== 'standar' &&
+      gabung.tema_sampai && gabung.tema_sampai < hariIniJakarta()
+    ) {
+      return res.status(400).json({ error: 'Tanggal berakhir tema sudah lewat. Mohon pilih tanggal hari ini atau sesudahnya.' });
+    }
     res.json(await simpanPengaturan(gabung));
   } catch (err) {
     console.error('[PUT /api/admin/pengaturan]', err);

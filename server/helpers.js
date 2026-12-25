@@ -134,6 +134,15 @@ export async function kirimEmailKode({ apiKey, dari, ke, kode, waBaru, berlakuMe
   }
 }
 
+// ---------- Tema tampilan ----------
+export const DAFTAR_TEMA = ['standar', 'natal', 'tahun_baru', 'idul_fitri'];
+
+export function tanggalValid(teks) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(teks)) return false;
+  const d = new Date(`${teks}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === teks;
+}
+
 // ---------- Pembersihan input pengaturan ----------
 // Hanya kolom di bawah ini yang boleh diubah lewat "Simpan Pengaturan".
 // Nomor WhatsApp dan status buka/tutup sengaja TIDAK termasuk (punya jalur sendiri).
@@ -160,6 +169,13 @@ export function bersihkanPengaturan(body) {
   angka('batas_hari_acara', 0, 14);
 
   if ('tampil_segera_hadir' in b) out.tampil_segera_hadir = Boolean(b.tampil_segera_hadir);
+
+  if ('tema' in b && DAFTAR_TEMA.includes(b.tema)) out.tema = b.tema;
+  if ('tema_sampai' in b) {
+    const v = String(b.tema_sampai ?? '').trim();
+    if (v === '' || tanggalValid(v)) out.tema_sampai = v;
+  }
+  if ('tema_animasi' in b) out.tema_animasi = Boolean(b.tema_animasi);
   return out;
 }
 

@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '../styles/tema.css';
+import '../styles/tema-warna.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PlasticBagCart from '../components/PlasticBagCart.astro';
@@ -29,8 +31,26 @@ const {
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;500;600;700;800&display=swap"
     />
+    <!-- Pasang tema dari ingatan peramban sebelum halaman tergambar, supaya tidak berkedip -->
+    <script is:inline>
+      (function () {
+        try {
+          if (location.pathname.indexOf('/pengelola') === 0) return;
+          var c = JSON.parse(localStorage.getItem('wdm_tema') || 'null');
+          if (!c || !c.tema || c.tema === 'standar') return;
+          var h = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+          if (c.sampai && h > c.sampai) return;
+          document.documentElement.setAttribute('data-tema', c.tema);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="min-h-screen flex flex-col">
+    <div id="tema-ucapan" role="note">
+      <span data-u="natal">Selamat Hari Natal · Damai dan sukacita menyertai Bapak/Ibu sekeluarga</span>
+      <span data-u="tahun_baru">Selamat Tahun Baru · Semoga tahun yang baru penuh berkat dan kesehatan</span>
+      <span data-u="idul_fitri">Selamat Hari Raya Idul Fitri · Mohon maaf lahir dan batin</span>
+    </div>
     <Header />
     <main id="main-content" class="flex-1 max-w-[1060px] w-full mx-auto px-3 sm:px-4 py-6">
       <slot />
@@ -43,6 +63,7 @@ const {
       import { fetchKatalog, formatRupiah, getJakartaTime, escapeHtml } from '../lib/utils.js';
       import { getCart, getLastItem } from '../lib/cart.js';
       import { hitungStatusToko } from '../lib/status.js';
+      import { terapkanTema } from '../lib/tema.js';
 
       interface ProdukItem {
         id: string;
@@ -159,6 +180,7 @@ const {
           }
 
           terapkanStatusToko();
+          terapkanTema(cfg);
 
           syncCartUI(data.produk || []);
           window.dispatchEvent(new CustomEvent('wdm:katalog-loaded', { detail: data }));
@@ -177,7 +199,11 @@ const {
 
       initGlobalData();
       // Perbarui status buka/tutup tiap menit selama halaman terbuka
-      setInterval(terapkanStatusToko, 60000);
+      setInterval(() => {
+        terapkanStatusToko();
+        const cfg = (window as any).__WDM_SETTINGS__;
+        if (cfg) terapkanTema(cfg);
+      }, 60000);
     </script>
   </body>
 </html>

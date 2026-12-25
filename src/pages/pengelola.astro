@@ -277,6 +277,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <textarea id="set-tentang" rows="3" class="w-full px-3.5 py-2 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]"></textarea>
           </div>
 
+          <div class="rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF] p-3.5 space-y-3">
+            <p class="font-bold text-sm">Tema Tampilan Website</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="set-tema" class="font-bold text-sm block">Tema</label>
+                <select id="set-tema" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8] text-[#241B14] appearance-auto cursor-pointer">
+                  <option value="standar">Standar</option>
+                  <option value="natal">Natal</option>
+                  <option value="tahun_baru">Tahun Baru</option>
+                  <option value="idul_fitri">Idul Fitri</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="set-tema-sampai" class="font-bold text-sm block">Berlaku sampai tanggal</label>
+                <input id="set-tema-sampai" type="date" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8]" />
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2 font-bold text-sm cursor-pointer">
+              <input id="set-tema-animasi" type="checkbox" checked class="w-5 h-5 accent-[#0A66C2]" />
+              <span>Hiasan bergerak (salju, konfeti, bintang)</span>
+            </label>
+            <p class="text-xs text-[#5C5142]">
+              Setelah tanggal itu lewat, tampilan kembali ke Standar dengan sendirinya. Kosongkan tanggal jika tema ingin dipertahankan sampai diganti.
+              Matikan hiasan bergerak jika HP pengunjung terasa berat. Tema tidak berlaku di halaman pengelola ini;
+              <a href="/" target="_blank" rel="noopener" class="underline text-[#0A5BB0] font-bold">buka Beranda</a> untuk melihatnya.
+            </p>
+          </div>
+
           <label class="inline-flex items-center gap-2.5 font-bold text-sm cursor-pointer">
             <input id="set-segera-hadir" type="checkbox" class="w-5 h-5 accent-[#0A66C2]" />
             <span>Tampilkan bagian "Segera Hadir" (teaser layanan antar &amp; langganan) di Beranda</span>
@@ -323,6 +351,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <script>
   import { API_BASE, formatRupiah, escapeHtml, fetchKatalog, getJakartaTime } from '../lib/utils.js';
   import { hitungStatusToko } from '../lib/status.js';
+  import { temaAktif, saranTanggalSampai } from '../lib/tema.js';
 
   interface Kategori {
     id: string;
@@ -747,6 +776,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (setPatokan) setPatokan.value = s.patokan_alamat || '';
     if (setTentang) setTentang.value = s.tentang_teks || '';
     if (setSegeraHadir) setSegeraHadir.checked = s.tampil_segera_hadir !== false;
+
+    const aktif = temaAktif(s); // tema yang sudah lewat tanggalnya tampil sebagai Standar
+    const setTema = getSelect('set-tema');
+    const setTemaSampai = getInput('set-tema-sampai');
+    const setTemaAnimasi = getInput('set-tema-animasi');
+    if (setTema) setTema.value = aktif;
+    if (setTemaSampai) setTemaSampai.value = aktif === 'standar' ? '' : String(s.tema_sampai || '');
+    if (setTemaAnimasi) setTemaAnimasi.checked = s.tema_animasi !== false;
   }
 
   function updateCalculators() {
@@ -943,6 +980,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         patokan_alamat: getTextarea('set-patokan')?.value || '',
         tentang_teks: getTextarea('set-tentang')?.value || '',
         tampil_segera_hadir: Boolean(getInput('set-segera-hadir')?.checked),
+        tema: getSelect('set-tema')?.value || 'standar',
+        tema_sampai: getInput('set-tema-sampai')?.value || '',
+        tema_animasi: Boolean(getInput('set-tema-animasi')?.checked),
       };
       const msg = document.getElementById('set-msg');
       try {
@@ -952,6 +992,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       } catch (err) {
         if (msg) msg.textContent = getErrMsg(err);
       }
+    });
+
+    getSelect('set-tema')?.addEventListener('change', () => {
+      const t = getSelect('set-tema')?.value || 'standar';
+      const tgl = getInput('set-tema-sampai');
+      if (tgl) tgl.value = t === 'standar' ? '' : saranTanggalSampai(t);
     });
 
     document.getElementById('st-buka')?.addEventListener('click', () => setStatusToko('buka'));
