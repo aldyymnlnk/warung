@@ -42,6 +42,7 @@ const {
     <script>
       import { fetchKatalog, formatRupiah, getJakartaTime, escapeHtml } from '../lib/utils.js';
       import { getCart, getLastItem } from '../lib/cart.js';
+      import { hitungStatusToko } from '../lib/status.js';
 
       interface ProdukItem {
         id: string;
@@ -106,6 +107,26 @@ const {
         }
       }
 
+      // Status buka/tutup: mengikuti jam, kecuali diatur manual dari halaman Pengelola
+      function terapkanStatusToko() {
+        const cfg = (window as any).__WDM_SETTINGS__;
+        if (!cfg) return;
+        const status = hitungStatusToko(cfg, Number(getJakartaTime().hour));
+        (window as any).__WDM_STATUS__ = status;
+        const dot = document.getElementById('warung-status-dot');
+        const txt = document.getElementById('warung-status-text');
+        if (dot && txt) {
+          dot.className = `w-2.5 h-2.5 rounded-full ${status.open ? 'bg-[#17703F] ring-4 ring-[#17703F]/20' : 'bg-[#85776A]'}`;
+          txt.textContent = status.open
+            ? 'Buka sekarang'
+            : status.manual
+              ? 'Tutup sekarang'
+              : `Tutup · Buka ${String(status.buka).padStart(2, '0')}.00`;
+          if (status.catatan) txt.title = status.catatan;
+          else txt.removeAttribute('title');
+        }
+      }
+
       async function initGlobalData() {
         syncCartUI([]);
         try {
@@ -137,16 +158,7 @@ const {
             }
           }
 
-          const buka = Number(cfg.buka ?? 6);
-          const tutup = Number(cfg.tutup ?? 21);
-          const jkt = getJakartaTime();
-          const isOpen = jkt.hour >= buka && jkt.hour < tutup;
-          const dot = document.getElementById('warung-status-dot');
-          const txt = document.getElementById('warung-status-text');
-          if (dot && txt) {
-            dot.className = `w-2.5 h-2.5 rounded-full ${isOpen ? 'bg-[#17703F] ring-4 ring-[#17703F]/20' : 'bg-[#85776A]'}`;
-            txt.textContent = isOpen ? 'Buka sekarang' : `Tutup · Buka ${String(buka).padStart(2, '0')}.00`;
-          }
+          terapkanStatusToko();
 
           syncCartUI(data.produk || []);
           window.dispatchEvent(new CustomEvent('wdm:katalog-loaded', { detail: data }));
@@ -164,6 +176,8 @@ const {
       });
 
       initGlobalData();
+      // Perbarui status buka/tutup tiap menit selama halaman terbuka
+      setInterval(terapkanStatusToko, 60000);
     </script>
   </body>
 </html>

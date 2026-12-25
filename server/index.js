@@ -4,6 +4,20 @@ import dotenv from 'dotenv';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
 import { createClient } from '@supabase/supabase-js';
+import {
+  hariIniJakarta,
+  normalisasiWa,
+  formatWaTampil,
+  samarkanEmail,
+  buatPermintaanGantiWa,
+  batalkanPermintaanGantiWa,
+  bolehMintaKode,
+  catatKodeTerkirim,
+  periksaKodeGantiWa,
+  kirimEmailKode,
+  bersihkanPengaturan,
+  bersihkanStatus,
+} from './helpers.js';
 
 dotenv.config();
 
@@ -15,6 +29,11 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '')
   .split(',')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
+
+// Verifikasi ganti nomor WhatsApp: kode 6 angka dikirim ke email ini (lewat Resend)
+const EMAIL_VERIFIKASI = (process.env.EMAIL_VERIFIKASI || 'xiaorybisnis@gmail.com').trim().toLowerCase();
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
+const EMAIL_DARI = process.env.EMAIL_DARI || 'Warung Dian Manullang <onboarding@resend.dev>';
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error('ERROR: SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY wajib diisi di .env');
@@ -33,6 +52,14 @@ const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   message: { error: 'Terlalu banyak percobaan masuk. Mohon tunggu 15 menit.' },
+});
+
+// Batas percobaan konfirmasi kode: 20 per 15 menit per pengelola
+const konfirmasiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  keyGenerator: (req) => (req.adminUser && req.adminUser.id) || 'anon',
+  message: { error: 'Terlalu banyak percobaan. Mohon tunggu beberapa menit.' },
 });
 
 // Multer untuk upload gambar max 3MB
@@ -78,6 +105,27 @@ function isValidPhotoUrl(url) {
   if (!url) return true;
   const expectedPrefix = `${SUPABASE_URL}/storage/v1/object/public/produk/`;
   return typeof url === 'string' && url.startsWith(expectedPrefix);
+}
+
+// Baca & simpan pengaturan utama (selalu digabung agar kolom lain tidak hilang)
+async function ambilPengaturan() {
+  const { data, error } = await supabase
+    .from('pengaturan')
+    .select('nilai')
+    .eq('kunci', 'utama')
+    .maybeSingle();
+  if (error) throw error;
+  return data?.nilai || {};
+}
+
+async function simpanPengaturan(nilai) {
+  const { data, error } = await supabase
+    .from('pengaturan')
+    .upsert({ kunci: 'utama', nilai })
+    .select()
+    .single();
+  if (error) throw error;
+  return data.nilai;
 }
 
 // ==================== ENDPOINT PUBLIK ====================
@@ -333,20 +381,111 @@ app.get('/api/admin/pengaturan', requireAdmin, async (req, res) => {
 
 app.put('/api/admin/pengaturan', requireAdmin, async (req, res) => {
   try {
-    const nilai = req.body || {};
-    if (nilai.foto_rumah && !isValidPhotoUrl(nilai.foto_rumah)) {
+    // Hanya kolom yang diizinkan. Nomor WhatsApp dan status buka/tutup tidak bisa diubah lewat sini.
+    const perubahan = bersihkanPengaturan(req.body);
+    if (perubahan.foto_rumah && !isValidPhotoUrl(perubahan.foto_rumah)) {
       return res.status(400).json({ error: 'URL foto rumah tidak valid.' });
     }
-    const { data, error } = await supabase
-      .from('pengaturan')
-      .upsert({ kunci: 'utama', nilai })
-      .select()
-      .single();
-    if (error) throw error;
-    res.json(data.nilai);
+    const lama = await ambilPengaturan();
+    const gabung = { ...lama, ...perubahan };
+    if (Number(gabung.tutup ?? 21) <= Number(gabung.buka ?? 6)) {
+      return res.status(400).json({ error: 'Jam tutup harus lebih besar dari jam buka.' });
+    }
+    res.json(await simpanPengaturan(gabung));
   } catch (err) {
     console.error('[PUT /api/admin/pengaturan]', err);
     res.status(500).json({ error: err.message || 'Gagal menyimpan pengaturan.' });
+  }
+});
+
+// Status buka/tutup manual. Berlaku sampai tengah malam (Jakarta), lalu kembali otomatis.
+app.put('/api/admin/status', requireAdmin, async (req, res) => {
+  try {
+    const status = bersihkanStatus(req.body);
+    if (!status) return res.status(400).json({ error: 'Pilihan status tidak valid.' });
+    const lama = await ambilPengaturan();
+    const otomatis = status.mode === 'otomatis';
+    const gabung = {
+      ...lama,
+      status_toko: status.mode,
+      status_tanggal: otomatis ? '' : hariIniJakarta(),
+      catatan_status: otomatis ? '' : status.catatan,
+    };
+    res.json(await simpanPengaturan(gabung));
+  } catch (err) {
+    console.error('[PUT /api/admin/status]', err);
+    res.status(500).json({ error: err.message || 'Gagal mengubah status warung.' });
+  }
+});
+
+// Ganti nomor WhatsApp tujuan pesanan: langkah 1, minta kode (dikirim ke EMAIL_VERIFIKASI)
+app.post('/api/admin/wa/minta-kode', requireAdmin, async (req, res) => {
+  try {
+    const waBaru = normalisasiWa(req.body?.wa_baru);
+    if (!waBaru) {
+      return res.status(400).json({ error: 'Nomor belum benar. Contoh penulisan: 0812 3456 7890.' });
+    }
+    if (!RESEND_API_KEY) {
+      return res.status(503).json({ error: 'Pengiriman email verifikasi belum diatur di server (RESEND_API_KEY).' });
+    }
+    const lama = await ambilPengaturan();
+    if (normalisasiWa(lama.wa) === waBaru) {
+      return res.status(400).json({ error: 'Nomor itu sudah menjadi nomor tujuan pesanan saat ini.' });
+    }
+
+    const izin = bolehMintaKode(req.adminUser.id);
+    if (!izin.ok) {
+      return res.status(429).json({
+        error: `Kode sudah diminta 3 kali dalam satu jam. Mohon coba lagi sekitar ${izin.tungguMenit} menit lagi.`,
+      });
+    }
+
+    const { kode, berlakuMenit } = buatPermintaanGantiWa(req.adminUser.id, waBaru);
+    try {
+      await kirimEmailKode({
+        apiKey: RESEND_API_KEY,
+        dari: EMAIL_DARI,
+        ke: EMAIL_VERIFIKASI,
+        kode,
+        waBaru,
+        berlakuMenit,
+      });
+    } catch (errEmail) {
+      batalkanPermintaanGantiWa(req.adminUser.id);
+      console.error('[POST /api/admin/wa/minta-kode] gagal kirim email:', errEmail.message);
+      return res.status(502).json({ error: 'Email verifikasi gagal dikirim. Mohon coba lagi sebentar lagi.' });
+    }
+    catatKodeTerkirim(req.adminUser.id);
+    res.json({ ok: true, kirim_ke: samarkanEmail(EMAIL_VERIFIKASI), berlaku_menit: berlakuMenit });
+  } catch (err) {
+    console.error('[POST /api/admin/wa/minta-kode]', err);
+    res.status(500).json({ error: 'Gagal memproses permintaan ganti nomor.' });
+  }
+});
+
+// Ganti nomor WhatsApp: langkah 2, konfirmasi kode dari email
+app.post('/api/admin/wa/konfirmasi', requireAdmin, konfirmasiLimiter, async (req, res) => {
+  try {
+    const hasil = periksaKodeGantiWa(req.adminUser.id, req.body?.kode);
+    if (!hasil.ok) {
+      const pesan = {
+        tidak_ada: 'Belum ada permintaan kode. Mohon kirim kode terlebih dahulu.',
+        kedaluwarsa: 'Kode sudah kedaluwarsa. Mohon minta kode baru.',
+        terlalu_banyak: 'Terlalu banyak salah memasukkan kode. Mohon minta kode baru.',
+        salah: `Kode belum sesuai. Sisa percobaan: ${hasil.sisa}.`,
+      }[hasil.alasan];
+      return res.status(400).json({ error: pesan || 'Kode tidak valid.' });
+    }
+    const lama = await ambilPengaturan();
+    const baru = await simpanPengaturan({
+      ...lama,
+      wa: hasil.waBaru,
+      wa_tampil: formatWaTampil(hasil.waBaru),
+    });
+    res.json({ ok: true, wa: baru.wa, wa_tampil: baru.wa_tampil });
+  } catch (err) {
+    console.error('[POST /api/admin/wa/konfirmasi]', err);
+    res.status(500).json({ error: 'Gagal menyimpan nomor baru. Mohon minta kode baru dan coba lagi.' });
   }
 });
 

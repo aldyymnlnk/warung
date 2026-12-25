@@ -46,6 +46,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <!-- TAB 1: RINGKASAN -->
       <section id="tab-ringkasan" class="adm-panel-tab space-y-5">
+        <div class="bg-[#FFFEF8] border-2 border-[#0A66C2] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-extrabold text-lg">Status Warung Hari Ini</h2>
+            <span id="st-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#85776A] text-white">Memuat...</span>
+          </div>
+          <p id="st-info" class="text-sm text-[#5C5142]"></p>
+          <div class="space-y-1">
+            <label for="st-catatan" class="font-bold text-sm block">Catatan untuk pengunjung (opsional)</label>
+            <input id="st-catatan" type="text" maxlength="160" placeholder="Contoh: Tutup karena ada acara keluarga, buka lagi besok pagi." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="st-buka" type="button" class="px-4 py-2.5 rounded-xl bg-[#17703F] text-white font-bold text-sm cursor-pointer">Buka Sekarang</button>
+            <button id="st-tutup" type="button" class="px-4 py-2.5 rounded-xl bg-[#D8381C] text-white font-bold text-sm cursor-pointer">Tutup Sekarang</button>
+            <button id="st-otomatis" type="button" class="px-4 py-2.5 rounded-xl border-2 border-[#241B14] font-bold text-sm cursor-pointer">Ikuti Jam Otomatis</button>
+          </div>
+          <p class="text-xs text-[#5C5142]">Pilihan Buka atau Tutup berlaku sampai tengah malam, lalu warung otomatis kembali mengikuti jam buka dan tutup.</p>
+          <p id="st-msg" class="text-sm font-bold text-[#17703F]" role="status"></p>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-[#FFFEF8] border-2 border-[#E3D9AE] rounded-2xl p-4">
             <span class="text-xs font-bold text-[#5C5142]">Total Produk</span>
@@ -204,13 +222,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               <label for="set-desa" class="font-bold text-sm block">Desa / Wilayah</label>
               <input id="set-desa" type="text" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
             </div>
-            <div class="space-y-1">
-              <label for="set-wa" class="font-bold text-sm block">Nomor WhatsApp (Format 628...)</label>
-              <input id="set-wa" type="text" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
-            </div>
-            <div class="space-y-1">
-              <label for="set-wa-tampil" class="font-bold text-sm block">Nomor WhatsApp Tampil</label>
-              <input id="set-wa-tampil" type="text" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF]" />
+            <div class="space-y-2 sm:col-span-2 rounded-xl border-2 border-[#E3D9AE] bg-[#FBF6DF] p-3.5">
+              <p class="font-bold text-sm">Nomor WhatsApp Tujuan Pesanan</p>
+              <p class="text-sm">Saat ini: <strong id="wa-saat-ini">-</strong></p>
+              <button id="wa-ganti-btn" type="button" class="px-4 py-2 rounded-xl border-2 border-[#0A66C2] text-[#0A5BB0] font-bold text-sm cursor-pointer">Ganti Nomor</button>
+              <div id="wa-ganti-box" class="hidden space-y-3">
+                <p class="text-xs text-[#5C5142]">Untuk keamanan, kode 6 angka akan dikirim ke email verifikasi pemilik warung. Nomor baru baru dipakai setelah kode dimasukkan.</p>
+                <div class="space-y-1">
+                  <label for="wa-baru" class="font-bold text-sm block">Nomor WhatsApp baru</label>
+                  <input id="wa-baru" type="tel" inputmode="tel" placeholder="0812 3456 7890" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8]" />
+                </div>
+                <button id="wa-kirim-kode" type="button" class="px-4 py-2 rounded-xl bg-[#0A66C2] text-white font-bold text-sm cursor-pointer">Kirim Kode ke Email</button>
+                <div id="wa-kode-box" class="hidden space-y-2">
+                  <label for="wa-kode" class="font-bold text-sm block">Kode 6 angka dari email</label>
+                  <input id="wa-kode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border-2 border-[#E3D9AE] bg-[#FFFEF8] tracking-widest" />
+                  <div>
+                    <button id="wa-konfirmasi" type="button" class="px-4 py-2 rounded-xl bg-[#D8381C] text-white font-bold text-sm cursor-pointer">Konfirmasi &amp; Simpan Nomor</button>
+                  </div>
+                </div>
+              </div>
+              <p id="wa-msg" class="text-sm font-bold text-[#17703F]" role="status"></p>
             </div>
             <div class="space-y-1">
               <label for="set-buka" class="font-bold text-sm block">Jam Buka (Angka Jam, misal 6)</label>
@@ -290,7 +321,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </BaseLayout>
 
 <script>
-  import { API_BASE, formatRupiah, escapeHtml, fetchKatalog } from '../lib/utils.js';
+  import { API_BASE, formatRupiah, escapeHtml, fetchKatalog, getJakartaTime } from '../lib/utils.js';
+  import { hitungStatusToko } from '../lib/status.js';
 
   interface Kategori {
     id: string;
@@ -429,6 +461,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     renderAdminProdukList();
     renderAdminKategoriList();
     fillPengaturanForm();
+    renderStatusPanel();
 
     // 2. Muat ringkasan statistik admin
     const sum = await apiAdmin('/api/admin/ringkasan');
@@ -693,8 +726,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const s = adminKatalog.pengaturan || {};
     const setNama = getInput('set-nama');
     const setDesa = getInput('set-desa');
-    const setWa = getInput('set-wa');
-    const setWaTampil = getInput('set-wa-tampil');
     const setBuka = getInput('set-buka');
     const setTutup = getInput('set-tutup');
     const setLead = getInput('set-lead');
@@ -706,8 +737,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     if (setNama) setNama.value = s.nama || '';
     if (setDesa) setDesa.value = s.desa || '';
-    if (setWa) setWa.value = s.wa || '';
-    if (setWaTampil) setWaTampil.value = s.wa_tampil || '';
+    const waSaatIni = document.getElementById('wa-saat-ini');
+    if (waSaatIni) waSaatIni.textContent = s.wa_tampil || s.wa || '-';
     if (setBuka) setBuka.value = String(s.buka ?? 6);
     if (setTutup) setTutup.value = String(s.tutup ?? 21);
     if (setLead) setLead.value = String(s.batas_hari_acara ?? 1);
@@ -737,6 +768,54 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const sel = byr - tot;
     const resKembali = document.getElementById('k-res-kembali');
     if (resKembali) resKembali.textContent = sel >= 0 ? `Kembalian: ${formatRupiah(sel)}` : `Kurang: ${formatRupiah(-sel)}`;
+  }
+
+  function pad2(n: number) {
+    return String(n).padStart(2, '0');
+  }
+
+  function renderStatusPanel() {
+    const s = adminKatalog.pengaturan || {};
+    const st = hitungStatusToko(s, Number(getJakartaTime().hour));
+    const badge = document.getElementById('st-badge');
+    const info = document.getElementById('st-info');
+    if (badge) {
+      badge.textContent = st.open ? 'BUKA' : 'TUTUP';
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${st.open ? 'bg-[#17703F]' : 'bg-[#D8381C]'}`;
+    }
+    if (info) {
+      info.textContent = st.manual
+        ? `Diatur manual untuk hari ini${st.catatan ? ` · Catatan: ${st.catatan}` : ''}. Tekan "Ikuti Jam Otomatis" untuk mengembalikan.`
+        : `Mengikuti jam otomatis (${pad2(st.buka)}.00 – ${pad2(st.tutup)}.00 WIB).`;
+    }
+    const cat = getInput('st-catatan');
+    if (cat && document.activeElement !== cat) cat.value = st.manual ? st.catatan : '';
+  }
+
+  async function setStatusToko(mode: 'buka' | 'tutup' | 'otomatis') {
+    const msg = document.getElementById('st-msg');
+    try {
+      if (msg) msg.textContent = 'Menyimpan...';
+      const nilai = await apiAdmin('/api/admin/status', {
+        method: 'PUT',
+        body: JSON.stringify({ status_toko: mode, catatan_status: getInput('st-catatan')?.value || '' }),
+      });
+      adminKatalog.pengaturan = nilai;
+      renderStatusPanel();
+      if (msg) {
+        msg.textContent =
+          mode === 'buka' ? 'Warung ditandai BUKA.' : mode === 'tutup' ? 'Warung ditandai TUTUP.' : 'Kembali mengikuti jam otomatis.';
+      }
+    } catch (err) {
+      if (msg) msg.textContent = getErrMsg(err);
+    }
+  }
+
+  function waPesan(teks: string, ok = true) {
+    const el = document.getElementById('wa-msg');
+    if (!el) return;
+    el.textContent = teks;
+    el.className = `text-sm font-bold ${ok ? 'text-[#17703F]' : 'text-[#D8381C]'}`;
   }
 
   function switchAdminTab(tabName: string | null) {
@@ -856,8 +935,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const payload = {
         nama: getInput('set-nama')?.value || '',
         desa: getInput('set-desa')?.value || '',
-        wa: getInput('set-wa')?.value || '',
-        wa_tampil: getInput('set-wa-tampil')?.value || '',
         buka: Number(getInput('set-buka')?.value || 6),
         tutup: Number(getInput('set-tutup')?.value || 21),
         batas_hari_acara: Number(getInput('set-lead')?.value || 1),
@@ -874,6 +951,56 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         await loadAllAdminData();
       } catch (err) {
         if (msg) msg.textContent = getErrMsg(err);
+      }
+    });
+
+    document.getElementById('st-buka')?.addEventListener('click', () => setStatusToko('buka'));
+    document.getElementById('st-tutup')?.addEventListener('click', () => setStatusToko('tutup'));
+    document.getElementById('st-otomatis')?.addEventListener('click', () => setStatusToko('otomatis'));
+
+    document.getElementById('wa-ganti-btn')?.addEventListener('click', () => {
+      document.getElementById('wa-ganti-box')?.classList.toggle('hidden');
+    });
+
+    document.getElementById('wa-kirim-kode')?.addEventListener('click', async () => {
+      const btn = document.getElementById('wa-kirim-kode') as HTMLButtonElement | null;
+      if (btn) btn.disabled = true;
+      waPesan('Mengirim kode ke email...');
+      try {
+        const r = await apiAdmin('/api/admin/wa/minta-kode', {
+          method: 'POST',
+          body: JSON.stringify({ wa_baru: getInput('wa-baru')?.value || '' }),
+        });
+        document.getElementById('wa-kode-box')?.classList.remove('hidden');
+        waPesan(`Kode 6 angka sudah dikirim ke ${r.kirim_ke}. Berlaku ${r.berlaku_menit} menit.`);
+      } catch (err) {
+        waPesan(getErrMsg(err), false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    document.getElementById('wa-konfirmasi')?.addEventListener('click', async () => {
+      const btn = document.getElementById('wa-konfirmasi') as HTMLButtonElement | null;
+      if (btn) btn.disabled = true;
+      try {
+        const r = await apiAdmin('/api/admin/wa/konfirmasi', {
+          method: 'POST',
+          body: JSON.stringify({ kode: getInput('wa-kode')?.value || '' }),
+        });
+        adminKatalog.pengaturan = { ...(adminKatalog.pengaturan || {}), wa: r.wa, wa_tampil: r.wa_tampil };
+        fillPengaturanForm();
+        const baru = getInput('wa-baru');
+        const kode = getInput('wa-kode');
+        if (baru) baru.value = '';
+        if (kode) kode.value = '';
+        document.getElementById('wa-kode-box')?.classList.add('hidden');
+        document.getElementById('wa-ganti-box')?.classList.add('hidden');
+        waPesan('Nomor tujuan pesanan berhasil diganti.');
+      } catch (err) {
+        waPesan(getErrMsg(err), false);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
 
