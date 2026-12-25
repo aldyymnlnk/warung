@@ -69,7 +69,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             class="w-full h-auto aspect-[16/10] object-cover transition duration-500 group-hover:scale-[1.02]"
           />
           <figcaption class="absolute inset-x-3 bottom-3 px-3.5 py-2 rounded-xl bg-white/95 backdrop-blur-xs border border-[#E3D9AE] flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#241B14] shadow-sm">
-            <span>Warung Dian Manullang · <span id="home-caption-desa" class="text-[#0A5BB0]">Desa Sipoltong</span></span>
+            <span><span id="home-caption-nama">Warung Dian Manullang</span> · <span id="home-caption-desa" class="text-[#0A5BB0]">Desa Sipoltong</span></span>
             <span class="text-[11px] font-semibold text-[#5C5142] hidden sm:inline">Tepi jalan utama</span>
           </figcaption>
         </figure>
@@ -337,6 +337,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         notice.classList.remove('hidden');
         notice.innerHTML = `<strong>Pengumuman:</strong> ${escapeHtml(pengumuman)}`;
       }
+    }
+    if (pengaturan.nama) {
+      const capNama = document.getElementById('home-caption-nama');
+      if (capNama) capNama.textContent = pengaturan.nama;
+      if (houseImg) houseImg.alt = `${pengaturan.nama}${pengaturan.desa ? ' di ' + pengaturan.desa : ''}`;
     }
     if (pengaturan.desa) {
       const eb = document.getElementById('home-eyebrow');

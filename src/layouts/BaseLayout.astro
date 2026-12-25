@@ -59,6 +59,23 @@ const {
     <PlasticBagCart />
     <FloatingWidgets />
 
+    <!-- Pasang nama warung terakhir dari ingatan peramban sebelum tergambar, supaya nama lama tidak sempat muncul -->
+    <script is:inline>
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem('wdm_profil') || 'null');
+          if (!p) return;
+          function set(id, t) { var e = document.getElementById(id); if (e && t) e.textContent = t; }
+          set('hdr-warung-name', p.nama);
+          set('hdr-warung-desa', p.desa);
+          set('home-caption-nama', p.nama);
+          set('home-caption-desa', p.desa);
+          if (p.nama || p.desa) set('ftr-warung-title', (p.nama || 'Warung Dian Manullang') + ' · ' + (p.desa || 'Desa Sipoltong'));
+          if (p.desa) set('home-eyebrow', 'Warung Keluarga · ' + p.desa);
+        } catch (e) {}
+      })();
+    </script>
+
     <script>
       import { fetchKatalog, formatRupiah, getJakartaTime, escapeHtml } from '../lib/utils.js';
       import { getCart, getLastItem } from '../lib/cart.js';
@@ -157,6 +174,9 @@ const {
           (window as any).__WDM_DATA__ = data;
           (window as any).__WDM_SETTINGS__ = cfg;
 
+          try {
+            localStorage.setItem('wdm_profil', JSON.stringify({ nama: cfg.nama || '', desa: cfg.desa || '' }));
+          } catch (e) {}
           if (cfg.nama) {
             const el = document.getElementById('hdr-warung-name');
             if (el) el.textContent = cfg.nama;
@@ -179,6 +199,7 @@ const {
             }
           }
 
+          window.dispatchEvent(new CustomEvent('wdm:nama-berubah'));
           terapkanStatusToko();
           terapkanTema(cfg);
 
